@@ -1,0 +1,4039 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DigitalStraits - Project Planner</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --color-primary: #8b9d83;
+        --color-accent: #d4956e;
+        --color-secondary: #c09b8f;
+        --color-success: #6fa878;
+        --color-warning: #e8a87c;
+        --color-danger: #d4746b;
+        --color-info: #7ba8ba;
+
+        --bg-light: #f9f6f3;
+        --bg-light-secondary: #f0ede8;
+        --text-light: #2c2c2c;
+        --border-light: #e8dfd7;
+
+        --bg-dark: #2c2c2c;
+        --bg-dark-secondary: #3a3a3a;
+        --text-dark: #f9f6f3;
+        --border-dark: #4a4a4a;
+
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+        --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.15);
+        --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.2);
+
+        --transition: all 0.3s ease;
+      }
+
+      body.dark-mode {
+        --bg-primary: var(--bg-dark);
+        --bg-secondary: var(--bg-dark-secondary);
+        --text-primary: var(--text-dark);
+        --border-primary: var(--border-dark);
+      }
+
+      body.light-mode {
+        --bg-primary: var(--bg-light);
+        --bg-secondary: var(--bg-light-secondary);
+        --text-primary: var(--text-light);
+        --border-primary: var(--border-light);
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        transition: var(--transition);
+        overflow-x: hidden;
+      }
+
+      /* Scrollbar Styling */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: var(--bg-secondary);
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--color-primary);
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--color-accent);
+      }
+
+      /* Main Layout */
+      .container {
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 280px;
+        background: var(--bg-secondary);
+        border-right: 1px solid var(--border-primary);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        transition: var(--transition);
+      }
+
+      .sidebar.collapsed {
+        width: 70px;
+      }
+
+      .sidebar-header {
+        padding: 24px 16px;
+        border-bottom: 1px solid var(--border-primary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .sidebar.collapsed .sidebar-header {
+        padding: 16px 8px;
+      }
+
+      .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+      }
+
+      .logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+
+      .sidebar.collapsed .logo-section span {
+        display: none;
+      }
+
+      .logo-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .logo-title {
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--text-primary);
+      }
+
+      .logo-subtitle {
+        font-size: 11px;
+        color: var(--color-primary);
+        font-weight: 500;
+      }
+
+      .sidebar.collapsed .logo-text {
+        display: none;
+      }
+
+      .collapse-btn {
+        background: none;
+        border: none;
+        color: var(--text-primary);
+        cursor: pointer;
+        padding: 4px;
+        font-size: 18px;
+        transition: var(--transition);
+      }
+
+      .collapse-btn:hover {
+        color: var(--color-accent);
+      }
+
+      /* Navigation */
+      .nav-section {
+        padding: 16px 8px;
+        flex: 1;
+      }
+
+      .nav-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--color-primary);
+        padding: 8px 12px;
+        letter-spacing: 1px;
+        display: block;
+        margin-bottom: 8px;
+      }
+
+      .sidebar.collapsed .nav-label {
+        display: none;
+      }
+
+      .nav-item {
+        padding: 12px 12px;
+        margin-bottom: 4px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: var(--transition);
+        color: var(--text-primary);
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+      }
+
+      .nav-item:hover {
+        background: var(--bg-primary);
+        color: var(--color-accent);
+      }
+
+      .nav-item.active {
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+        color: white;
+      }
+
+      .nav-item-icon {
+        flex-shrink: 0;
+        font-size: 18px;
+      }
+
+      .nav-item-text {
+        flex: 1;
+      }
+
+      .sidebar.collapsed .nav-item-text {
+        display: none;
+      }
+
+      .sidebar.collapsed .nav-item {
+        justify-content: center;
+        padding: 12px;
+      }
+
+      /* Info & Footer Section */
+      .sidebar-footer {
+        padding: 16px 8px;
+        border-top: 1px solid var(--border-primary);
+      }
+
+      .info-btn {
+        width: 100%;
+        padding: 12px 12px;
+        border-radius: 8px;
+        border: none;
+        background: none;
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+
+      .info-btn:hover {
+        background: var(--bg-primary);
+        color: var(--color-accent);
+      }
+
+      .sidebar.collapsed .info-btn-text {
+        display: none;
+      }
+
+      .footer-text {
+        font-size: 11px;
+        color: var(--color-primary);
+        text-align: center;
+        padding: 8px;
+        font-weight: 500;
+      }
+
+      /* Main Content */
+      .main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .header {
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-primary);
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .header-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .header-controls {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .theme-toggle {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-primary);
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: var(--transition);
+        color: var(--text-primary);
+        font-size: 16px;
+      }
+
+      .theme-toggle:hover {
+        background: var(--bg-primary);
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+      }
+
+      /* Content Area */
+      .content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+      }
+
+      /* Sections */
+      .section {
+        display: none;
+      }
+
+      .section.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Dashboard */
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .stat-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-primary);
+        border-radius: 12px;
+        padding: 20px;
+        transition: var(--transition);
+      }
+
+      .stat-card:hover {
+        border-color: var(--color-accent);
+        box-shadow: var(--shadow-md);
+      }
+
+      .stat-label {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--color-primary);
+        margin-bottom: 8px;
+        letter-spacing: 0.5px;
+      }
+
+      .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+      }
+
+      .stat-description {
+        font-size: 13px;
+        color: var(--text-primary);
+        opacity: 0.7;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: var(--border-primary);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 12px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+      }
+
+      /* Cards */
+      .card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-primary);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 16px;
+        transition: var(--transition);
+      }
+
+      .card:hover {
+        border-color: var(--color-accent);
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 16px;
+      }
+
+      .card-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .card-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .badge-status-not-started {
+        background: var(--border-primary);
+        color: var(--text-primary);
+      }
+
+      .badge-status-in-progress {
+        background: rgba(232, 168, 124, 0.2);
+        color: var(--color-warning);
+      }
+
+      .badge-status-completed {
+        background: rgba(111, 168, 120, 0.2);
+        color: var(--color-success);
+      }
+
+      .badge-priority-low {
+        background: rgba(123, 168, 186, 0.2);
+        color: var(--color-info);
+      }
+
+      .badge-priority-medium {
+        background: rgba(232, 168, 124, 0.2);
+        color: var(--color-warning);
+      }
+
+      .badge-priority-high {
+        background: rgba(212, 116, 107, 0.2);
+        color: var(--color-danger);
+      }
+
+      /* Buttons */
+      .btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .btn-secondary {
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-primary);
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+      }
+
+      .btn-danger {
+        background: rgba(212, 116, 107, 0.1);
+        color: var(--color-danger);
+        border: 1px solid var(--color-danger);
+      }
+
+      .btn-danger:hover {
+        background: var(--color-danger);
+        color: white;
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .btn-icon {
+        padding: 8px;
+        background: none;
+        border: none;
+        color: var(--text-primary);
+        cursor: pointer;
+        font-size: 16px;
+        border-radius: 6px;
+        transition: var(--transition);
+      }
+
+      .btn-icon:hover {
+        background: var(--bg-primary);
+        color: var(--color-accent);
+      }
+
+      /* Forms */
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+      }
+
+      .form-input,
+      .form-select,
+      .form-textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        font-size: 14px;
+        font-family: inherit;
+        transition: var(--transition);
+      }
+
+      .form-input:focus,
+      .form-select:focus,
+      .form-textarea:focus {
+        outline: none;
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 3px rgba(212, 149, 110, 0.1);
+      }
+
+      .form-textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-primary);
+        border-radius: 16px;
+        padding: 32px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        border-bottom: 1px solid var(--border-primary);
+        padding-bottom: 16px;
+      }
+
+      .modal-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .modal-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: var(--text-primary);
+        transition: var(--transition);
+      }
+
+      .modal-close:hover {
+        color: var(--color-accent);
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-primary);
+      }
+
+      /* Tables */
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .table thead {
+        border-bottom: 2px solid var(--border-primary);
+      }
+
+      .table th {
+        text-align: left;
+        padding: 12px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--color-primary);
+        letter-spacing: 0.5px;
+      }
+
+      .table td {
+        padding: 12px;
+        border-bottom: 1px solid var(--border-primary);
+        font-size: 14px;
+      }
+
+      .table tr:hover {
+        background: var(--bg-primary);
+      }
+
+      /* Calendar - data-first project planning view */
+      .calendar-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+
+      .calendar-toolbar-left,
+      .calendar-toolbar-right,
+      .calendar-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .calendar-month-title {
+        min-width: 190px;
+        font-size: 20px;
+        font-weight: 750;
+        color: var(--text-primary);
+      }
+
+      .calendar-view-select {
+        min-width: 125px;
+      }
+
+      .calendar-legend {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+        padding: 12px 14px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-primary);
+        border-radius: 10px;
+      }
+
+      .calendar-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-primary);
+        opacity: 0.85;
+      }
+
+      .calendar-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex: 0 0 9px;
+      }
+
+      .calendar-dot-project {
+        background: var(--color-accent);
+      }
+      .calendar-dot-task {
+        background: var(--color-success);
+      }
+      .calendar-dot-goal {
+        background: var(--color-info);
+      }
+      .calendar-dot-overdue {
+        background: var(--color-danger);
+      }
+
+      .calendar-shell {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-primary);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+
+      .calendar-day-header {
+        text-align: left;
+        font-weight: 700;
+        font-size: 11px;
+        padding: 12px 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--color-primary);
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-primary);
+      }
+
+      .calendar-day {
+        min-height: 132px;
+        border-right: 1px solid var(--border-primary);
+        border-bottom: 1px solid var(--border-primary);
+        padding: 8px;
+        cursor: pointer;
+        transition: var(--transition);
+        position: relative;
+        background: var(--bg-secondary);
+        overflow: hidden;
+      }
+
+      .calendar-day:nth-child(7n) {
+        border-right: none;
+      }
+
+      .calendar-day:hover {
+        background: var(--bg-primary);
+        box-shadow: inset 0 0 0 1px var(--color-accent);
+      }
+
+      .calendar-day.other-month {
+        opacity: 0.45;
+        background: var(--bg-primary);
+      }
+
+      .calendar-day.today {
+        background: linear-gradient(135deg, rgba(139, 157, 131, 0.12), rgba(212, 149, 110, 0.1));
+        box-shadow: inset 0 3px 0 var(--color-accent);
+      }
+
+      .calendar-day-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        font-weight: 750;
+        color: var(--text-primary);
+        margin-bottom: 5px;
+      }
+
+      .calendar-day.today .calendar-day-number {
+        background: var(--color-accent);
+        color: #fff;
+      }
+
+      .calendar-day-events {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        overflow: hidden;
+      }
+
+      .calendar-event {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        width: 100%;
+        padding: 5px 6px;
+        border-radius: 6px;
+        border-left: 3px solid var(--color-accent);
+        background: rgba(212, 149, 110, 0.13);
+        color: var(--text-primary);
+        text-align: left;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        font-size: 11px;
+        line-height: 1.25;
+        cursor: pointer;
+      }
+
+      .calendar-event:hover {
+        filter: brightness(0.97);
+        transform: translateX(1px);
+      }
+
+      .calendar-event.project {
+        border-left-color: var(--color-accent);
+        background: rgba(212, 149, 110, 0.13);
+      }
+
+      .calendar-event.task {
+        border-left-color: var(--color-success);
+        background: rgba(111, 168, 120, 0.13);
+      }
+
+      .calendar-event.goal {
+        border-left-color: var(--color-info);
+        background: rgba(123, 168, 186, 0.13);
+      }
+
+      .calendar-event.overdue {
+        border-left-color: var(--color-danger);
+        background: rgba(212, 116, 107, 0.12);
+      }
+
+      .calendar-event-icon {
+        flex: 0 0 auto;
+        font-size: 12px;
+      }
+
+      .calendar-event-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .calendar-more {
+        padding: 3px 6px;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--color-primary);
+      }
+
+      .calendar-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .calendar-summary-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-primary);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+
+      .calendar-summary-label {
+        font-size: 11px;
+        color: var(--color-primary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+      }
+
+      .calendar-summary-value {
+        margin-top: 4px;
+        font-size: 22px;
+        font-weight: 750;
+      }
+
+      .calendar-day-detail {
+        display: grid;
+        gap: 10px;
+      }
+
+      .calendar-detail-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 11px 12px;
+        border: 1px solid var(--border-primary);
+        border-radius: 9px;
+        background: var(--bg-primary);
+        cursor: pointer;
+      }
+
+      .calendar-detail-item:hover {
+        border-color: var(--color-accent);
+      }
+
+      .calendar-detail-icon {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: var(--bg-secondary);
+        flex: 0 0 30px;
+      }
+
+      .calendar-detail-title {
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 3px;
+      }
+
+      .calendar-detail-meta {
+        font-size: 11px;
+        opacity: 0.7;
+      }
+
+      @media (max-width: 900px) {
+        .calendar-day {
+          min-height: 105px;
+        }
+        .calendar-event {
+          font-size: 10px;
+          padding: 4px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .calendar-day {
+          min-height: 92px;
+          padding: 6px;
+        }
+        .calendar-day-header {
+          padding: 9px 5px;
+          font-size: 10px;
+        }
+        .calendar-event-name {
+          display: none;
+        }
+        .calendar-event {
+          width: 25px;
+          height: 25px;
+          padding: 4px;
+          justify-content: center;
+          border-left: 0;
+          border-radius: 50%;
+        }
+        .calendar-summary {
+          grid-template-columns: 1fr;
+        }
+        .calendar-month-title {
+          min-width: auto;
+        }
+      }
+
+      /* Search & Filter */
+      .search-filter-bar {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 200px;
+        padding: 10px 12px;
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 14px;
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: var(--color-accent);
+      }
+
+      .filter-select {
+        padding: 10px 12px;
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .filter-select:focus {
+        outline: none;
+        border-color: var(--color-accent);
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--color-success);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 8px;
+        box-shadow: var(--shadow-lg);
+        animation: slideIn 0.3s ease;
+        z-index: 2000;
+      }
+
+      .toast.error {
+        background: var(--color-danger);
+      }
+
+      .toast.warning {
+        background: var(--color-warning);
+      }
+
+      .toast.info {
+        background: var(--color-info);
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(400px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      /* Empty State */
+      .empty-state {
+        text-align: center;
+        padding: 48px 24px;
+      }
+
+      .empty-state-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+      }
+
+      .empty-state-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+      }
+
+      .empty-state-text {
+        color: var(--text-primary);
+        opacity: 0.7;
+        margin-bottom: 24px;
+      }
+
+      /* Checkbox */
+      .checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+
+      .checkbox input {
+        cursor: pointer;
+        width: 18px;
+        height: 18px;
+        accent-color: var(--color-accent);
+      }
+
+      /* Print Styles */
+      @media print {
+        .sidebar,
+        .header,
+        .btn,
+        .search-filter-bar,
+        .collapse-btn,
+        .theme-toggle {
+          display: none;
+        }
+
+        body {
+          background: white;
+          color: black;
+        }
+
+        .content {
+          padding: 0;
+        }
+
+        .card {
+          page-break-inside: avoid;
+          border: 1px solid #ccc;
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .container {
+          flex-direction: column;
+        }
+
+        .sidebar {
+          width: 100%;
+          height: auto;
+          border-right: none;
+          border-bottom: 1px solid var(--border-primary);
+          max-height: 200px;
+          overflow: hidden;
+        }
+
+        .sidebar.collapsed {
+          width: 100%;
+        }
+
+        .nav-section {
+          display: flex;
+          gap: 8px;
+          overflow-x: auto;
+        }
+
+        .nav-item-text {
+          display: none;
+        }
+
+        .nav-item {
+          min-width: fit-content;
+        }
+
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 20px;
+        }
+
+        .search-filter-bar {
+          flex-direction: column;
+        }
+
+        .search-input,
+        .filter-select {
+          width: 100%;
+        }
+      }
+
+      /* Utilities */
+      .mt-24 {
+        margin-top: 24px;
+      }
+
+      .text-center {
+        text-align: center;
+      }
+
+      .flex {
+        display: flex;
+      }
+
+      .gap-8 {
+        gap: 8px;
+      }
+
+      .gap-16 {
+        gap: 16px;
+      }
+
+      /* Charts */
+      .chart-container {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-primary);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 24px;
+        display: flex;
+        flex-direction: column;
+        min-height: 350px;
+      }
+
+      .chart-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .chart-wrapper {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 300px;
+        position: relative;
+      }
+
+      .chart-wrapper.doughnut-chart {
+        min-height: 220px;
+        max-width: 280px;
+        margin: 0 auto;
+      }
+
+      .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+        gap: 20px;
+        margin-bottom: 24px;
+      }
+
+      @media (max-width: 1200px) {
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  </head>
+  <body class="light-mode">
+    <div class="container">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <div class="logo-section">
+            <div class="logo">DS</div>
+            <div class="logo-text">
+              <div class="logo-title">DigitalStraits</div>
+              <div class="logo-subtitle">Project Planner</div>
+            </div>
+          </div>
+          <button class="collapse-btn" id="collapseBtn">❮</button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-label">Main</div>
+          <button class="nav-item active" data-section="dashboard">
+            <span class="nav-item-icon">📊</span>
+            <span class="nav-item-text">Dashboard</span>
+          </button>
+          <button class="nav-item" data-section="projects">
+            <span class="nav-item-icon">📁</span>
+            <span class="nav-item-text">Projects</span>
+          </button>
+          <button class="nav-item" data-section="tasks">
+            <span class="nav-item-icon">✅</span>
+            <span class="nav-item-text">Tasks</span>
+          </button>
+          <button class="nav-item" data-section="goals">
+            <span class="nav-item-icon">🎯</span>
+            <span class="nav-item-text">Goals & Milestones</span>
+          </button>
+          <button class="nav-item" data-section="calendar">
+            <span class="nav-item-icon">📅</span>
+            <span class="nav-item-text">Calendar</span>
+          </button>
+          <button class="nav-item" data-section="notes">
+            <span class="nav-item-icon">📝</span>
+            <span class="nav-item-text">Notes</span>
+          </button>
+          <button class="nav-item" data-section="progress">
+            <span class="nav-item-icon">📈</span>
+            <span class="nav-item-text">Progress</span>
+          </button>
+
+          <div class="nav-label" style="margin-top: 24px">Tools</div>
+          <button class="nav-item" data-section="tools">
+            <span class="nav-item-icon">⚙️</span>
+            <span class="nav-item-text">Backup & Restore Data</span>
+          </button>
+          <button class="nav-item" data-section="export">
+            <span class="nav-item-icon">📤</span>
+            <span class="nav-item-text">Export Data</span>
+          </button>
+          <button class="nav-item" data-section="settings">
+            <span class="nav-item-icon">⚙️</span>
+            <span class="nav-item-text">Settings</span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="info-btn" id="aboutBtn">
+            <span class="nav-item-icon">ℹ️</span>
+            <span class="info-btn-text">About</span>
+          </button>
+          <div class="footer-text">DigitalStraits © 2026</div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <div class="header">
+          <h1 class="header-title" id="headerTitle">Dashboard</h1>
+          <div class="header-controls">
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- Dashboard Section -->
+          <div class="section active" id="dashboard">
+            <div class="dashboard-grid">
+              <div class="stat-card">
+                <div class="stat-label">Total Projects</div>
+                <div class="stat-value" id="totalProjects">0</div>
+                <div class="stat-description">All projects</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Active Projects</div>
+                <div class="stat-value" id="activeProjects">0</div>
+                <div class="stat-description">In progress</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Completed Projects</div>
+                <div class="stat-value" id="completedProjects">0</div>
+                <div class="stat-description">Finished</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Tasks Remaining</div>
+                <div class="stat-value" id="tasksRemaining">0</div>
+                <div class="stat-description">To complete</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Overall Progress</div>
+                <div class="stat-value" id="overallProgress">0%</div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="overallProgressBar" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Upcoming Deadlines</div>
+                <div class="stat-value" id="upcomingDeadlines">0</div>
+                <div class="stat-description">Next 7 days</div>
+              </div>
+            </div>
+
+            <div class="charts-grid">
+              <div class="chart-container">
+                <div class="chart-title">📊 Project Status Distribution</div>
+                <div class="chart-wrapper doughnut-chart">
+                  <canvas id="projectStatusChart"></canvas>
+                </div>
+              </div>
+
+              <div class="chart-container">
+                <div class="chart-title">✅ Task Status Overview</div>
+                <div class="chart-wrapper doughnut-chart">
+                  <canvas id="taskStatusChart"></canvas>
+                </div>
+              </div>
+
+              <div class="chart-container">
+                <div class="chart-title">🎯 Priority Distribution</div>
+                <div class="chart-wrapper">
+                  <canvas id="priorityChart"></canvas>
+                </div>
+              </div>
+
+              <div class="chart-container">
+                <div class="chart-title">📈 Project Progress Overview</div>
+                <div class="chart-wrapper">
+                  <canvas id="progressChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <h2 style="margin: 32px 0 16px 0; font-size: 20px; font-weight: 700">Upcoming Deadlines</h2>
+            <div id="upcomingDeadlinesList"></div>
+          </div>
+
+          <!-- Projects Section -->
+          <div class="section" id="projects">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px">
+              <h2 style="font-size: 20px; font-weight: 700">Projects</h2>
+              <button class="btn btn-primary" id="addProjectBtn">
+                <span>+</span>
+                <span>New Project</span>
+              </button>
+            </div>
+
+            <div class="search-filter-bar">
+              <input type="text" class="search-input" id="projectSearch" placeholder="Search projects..." />
+              <select class="filter-select" id="projectStatusFilter">
+                <option value="">All Status</option>
+                <option value="not-started">Not Started</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+              <select class="filter-select" id="projectPriorityFilter">
+                <option value="">All Priority</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+              <select class="filter-select" id="projectSortBy">
+                <option value="date-desc">Due Date (Newest)</option>
+                <option value="date-asc">Due Date (Oldest)</option>
+                <option value="name">Project Name (A-Z)</option>
+                <option value="progress">Progress (High to Low)</option>
+              </select>
+            </div>
+
+            <div id="projectsList"></div>
+          </div>
+
+          <!-- Tasks Section -->
+          <div class="section" id="tasks">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px">
+              <h2 style="font-size: 20px; font-weight: 700">Tasks</h2>
+              <button class="btn btn-primary" id="addTaskBtn">
+                <span>+</span>
+                <span>New Task</span>
+              </button>
+            </div>
+
+            <div class="search-filter-bar">
+              <input type="text" class="search-input" id="taskSearch" placeholder="Search tasks..." />
+              <select class="filter-select" id="taskProjectFilter">
+                <option value="">All Projects</option>
+              </select>
+              <select class="filter-select" id="taskStatusFilter">
+                <option value="">All Status</option>
+                <option value="not-started">Not Started</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+              <select class="filter-select" id="taskPriorityFilter">
+                <option value="">All Priority</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <div id="tasksList"></div>
+          </div>
+
+          <!-- Goals & Milestones Section -->
+          <div class="section" id="goals">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px">
+              <h2 style="font-size: 20px; font-weight: 700">Goals & Milestones</h2>
+              <button class="btn btn-primary" id="addGoalBtn">
+                <span>+</span>
+                <span>New Goal</span>
+              </button>
+            </div>
+            <div id="goalsList"></div>
+          </div>
+
+          <!-- Calendar Section -->
+          <div class="section" id="calendar">
+            <div class="calendar-toolbar">
+              <div class="calendar-toolbar-left">
+                <h2 class="calendar-month-title" id="calendarMonth"></h2>
+                <select class="filter-select calendar-view-select" id="calendarFilter" title="Filter calendar events">
+                  <option value="all">All Items</option>
+                  <option value="project">Projects</option>
+                  <option value="task">Tasks</option>
+                  <option value="goal">Goals & Milestones</option>
+                </select>
+              </div>
+              <div class="calendar-toolbar-right">
+                <div class="calendar-nav">
+                  <button class="btn btn-secondary btn-sm" id="prevMonth">← Previous</button>
+                  <button class="btn btn-secondary btn-sm" id="todayMonth">Today</button>
+                  <button class="btn btn-secondary btn-sm" id="nextMonth">Next →</button>
+                </div>
+                <button class="btn btn-primary btn-sm" id="calendarAddTask">+ Add Task</button>
+              </div>
+            </div>
+
+            <div class="calendar-legend">
+              <span class="calendar-legend-item"><span class="calendar-dot calendar-dot-project"></span>Project deadline</span>
+              <span class="calendar-legend-item"><span class="calendar-dot calendar-dot-task"></span>Task deadline</span>
+              <span class="calendar-legend-item"><span class="calendar-dot calendar-dot-goal"></span>Goal / milestone</span>
+              <span class="calendar-legend-item"><span class="calendar-dot calendar-dot-overdue"></span>Overdue</span>
+            </div>
+
+            <div id="calendarContainer"></div>
+            <div class="calendar-summary" id="calendarSummary"></div>
+          </div>
+
+          <!-- Notes Section -->
+          <div class="section" id="notes">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px">
+              <h2 style="font-size: 20px; font-weight: 700">Notes</h2>
+              <button class="btn btn-primary" id="addNoteBtn">
+                <span>+</span>
+                <span>New Note</span>
+              </button>
+            </div>
+            <div id="notesList"></div>
+          </div>
+
+          <!-- Progress Section -->
+          <div class="section" id="progress">
+            <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 24px">Progress Tracking</h2>
+            <div id="progressList"></div>
+          </div>
+
+          <!-- Tools Section -->
+          <div class="section" id="tools">
+            <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 24px">Data Tools</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px">
+              <div class="card">
+                <div class="card-title" style="margin-bottom: 16px">💾 Backup Data</div>
+                <p style="margin-bottom: 16px; opacity: 0.8">Save all your data to a JSON file for safekeeping.</p>
+                <button class="btn btn-primary" id="backupBtn" style="width: 100%">
+                  <span>📥</span>
+                  <span>Download Backup</span>
+                </button>
+              </div>
+              <div class="card">
+                <div class="card-title" style="margin-bottom: 16px">📂 Restore Data</div>
+                <p style="margin-bottom: 16px; opacity: 0.8">Load a previously backed-up JSON file.</p>
+                <button class="btn btn-primary" id="restoreBtn" style="width: 100%">
+                  <span>📤</span>
+                  <span>Upload Backup</span>
+                </button>
+                <input type="file" id="restoreInput" style="display: none" accept=".json" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Export Section -->
+          <div class="section" id="export">
+            <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 24px">Export Data</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px">
+              <div class="card">
+                <div class="card-title" style="margin-bottom: 16px">📊 Export to CSV</div>
+                <p style="margin-bottom: 16px; opacity: 0.8">Export all projects and tasks as CSV files.</p>
+                <button class="btn btn-primary" id="exportCsvBtn" style="width: 100%">
+                  <span>📥</span>
+                  <span>Export to CSV</span>
+                </button>
+              </div>
+              <div class="card">
+                <div class="card-title" style="margin-bottom: 16px">📋 Export to PDF</div>
+                <p style="margin-bottom: 16px; opacity: 0.8">Generate PDF report with custom branding.</p>
+                <button class="btn btn-primary" id="exportPdfBtn" style="width: 100%">
+                  <span>📥</span>
+                  <span>Export as PDF</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings Section -->
+          <div class="section" id="settings">
+            <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 24px">Settings</h2>
+            <div style="max-width: 500px">
+              <div class="card">
+                <div class="card-title" style="margin-bottom: 20px">General Settings</div>
+
+                <div class="form-group">
+                  <label class="form-label">Date Format</label>
+                  <select class="form-select" id="dateFormatSetting">
+                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Currency</label>
+                  <select class="form-select" id="currencySetting">
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="JPY">JPY (¥)</option>
+                    <option value="AUD">AUD (A$)</option>
+                    <option value="CAD">CAD (C$)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Theme</label>
+                  <select class="form-select" id="themeSetting">
+                    <option value="light">Light Mode</option>
+                    <option value="dark">Dark Mode</option>
+                    <option value="auto">Auto (System)</option>
+                  </select>
+                </div>
+
+                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-primary)">
+                  <button class="btn btn-danger" id="resetAllBtn" style="width: 100%">
+                    <span>⚠️</span>
+                    <span>Reset All Data</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="projectModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="projectModalTitle">Add Project</h2>
+          <button class="modal-close" data-modal="projectModal">&times;</button>
+        </div>
+        <form id="projectForm">
+          <div class="form-group">
+            <label class="form-label">Project Name *</label>
+            <input type="text" class="form-input" id="projectName" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" id="projectDescription"></textarea>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <input type="text" class="form-input" id="projectCategory" placeholder="e.g., Marketing" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Priority</label>
+              <select class="form-select" id="projectPriority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Person in Charge</label>
+            <input type="text" class="form-input" id="projectPersonInCharge" placeholder="e.g., Jane Smith" />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+            <div class="form-group">
+              <label class="form-label">Start Date</label>
+              <input type="date" class="form-input" id="projectStartDate" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Due Date</label>
+              <input type="date" class="form-input" id="projectDueDate" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="projectStatus">
+              <option value="not-started" selected>Not Started</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Progress (%)</label>
+            <input type="range" class="form-input" id="projectProgress" min="0" max="100" value="0" />
+            <div style="text-align: right; font-size: 12px; margin-top: 4px"><span id="projectProgressValue">0</span>%</div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-modal="projectModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Project</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="taskModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="taskModalTitle">Add Task</h2>
+          <button class="modal-close" data-modal="taskModal">&times;</button>
+        </div>
+        <form id="taskForm">
+          <div class="form-group">
+            <label class="form-label">Task Name *</label>
+            <input type="text" class="form-input" id="taskName" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Project</label>
+            <select class="form-select" id="taskProject">
+              <option value="">Select a project...</option>
+            </select>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+            <div class="form-group">
+              <label class="form-label">Due Date</label>
+              <input type="date" class="form-input" id="taskDueDate" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Priority</label>
+              <select class="form-select" id="taskPriority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="taskStatus">
+              <option value="not-started" selected>Not Started</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes</label>
+            <textarea class="form-textarea" id="taskNotes"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-modal="taskModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="goalModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="goalModalTitle">Add Goal</h2>
+          <button class="modal-close" data-modal="goalModal">&times;</button>
+        </div>
+        <form id="goalForm">
+          <div class="form-group">
+            <label class="form-label">Goal Name *</label>
+            <input type="text" class="form-input" id="goalName" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" id="goalDescription"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Project</label>
+            <select class="form-select" id="goalProject">
+              <option value="">Select a project...</option>
+            </select>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+            <div class="form-group">
+              <label class="form-label">Start Date</label>
+              <input type="date" class="form-input" id="goalStartDate" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Target Date</label>
+              <input type="date" class="form-input" id="goalTargetDate" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="goalStatus">
+              <option value="not-started" selected>Not Started</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-modal="goalModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Goal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="noteModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="noteModalTitle">Add Note</h2>
+          <button class="modal-close" data-modal="noteModal">&times;</button>
+        </div>
+        <form id="noteForm">
+          <div class="form-group">
+            <label class="form-label">Note Title *</label>
+            <input type="text" class="form-input" id="noteTitle" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Project</label>
+            <select class="form-select" id="noteProject">
+              <option value="">Select a project...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Content</label>
+            <textarea class="form-textarea" id="noteContent" placeholder="Your notes..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-select" id="noteCategory">
+              <option value="general">General Note</option>
+              <option value="idea">Idea</option>
+              <option value="important">Important</option>
+              <option value="link">Link/Reference</option>
+              <option value="checklist">Checklist</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-modal="noteModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Note</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="calendarDayModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="calendarDayModalTitle">Day Details</h2>
+          <button class="modal-close" data-modal="calendarDayModal">&times;</button>
+        </div>
+        <div id="calendarDayModalBody" class="calendar-day-detail"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-modal="calendarDayModal">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="aboutModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title">About DigitalStraits</h2>
+          <button class="modal-close" data-modal="aboutModal">&times;</button>
+        </div>
+        <div style="line-height: 1.8">
+          <h3 style="margin-bottom: 12px; font-weight: 700">Project Planner</h3>
+          <p style="margin-bottom: 16px">DigitalStraits Project Planner is a comprehensive, easy-to-use tool designed for creatives and entrepreneurs who want to manage their projects, tasks, and goals all in one beautiful place.</p>
+
+          <h4 style="margin: 16px 0 8px 0; font-weight: 600">Features</h4>
+          <ul style="margin-left: 20px; margin-bottom: 16px">
+            <li>Complete project management with priorities and deadlines</li>
+            <li>Task tracking with status updates and notes</li>
+            <li>Goals and milestones for long-term planning</li>
+            <li>Beautiful calendar view of all your deadlines</li>
+            <li>Project notes and idea capture</li>
+            <li>Progress tracking and analytics</li>
+            <li>Dark and light mode themes</li>
+            <li>Export to CSV for spreadsheet analysis</li>
+            <li>Backup and restore your data anytime</li>
+            <li>Fully responsive design</li>
+          </ul>
+
+          <h4 style="margin: 16px 0 8px 0; font-weight: 600">Data Storage</h4>
+          <p style="margin-bottom: 16px">All your data is stored locally on your computer. No accounts, no cloud, no tracking. Your data is yours alone.</p>
+
+          <h4 style="margin: 16px 0 8px 0; font-weight: 600">Version</h4>
+          <p style="margin-bottom: 16px">Project Planner v1.0</p>
+
+          <p style="opacity: 0.7; font-size: 13px">© 2026 DigitalStraits. All rights reserved.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="pdfBrandingModal">
+      <div class="modal-content" style="max-width: 500px">
+        <div class="modal-header">
+          <h2 class="modal-title">PDF Report Branding</h2>
+          <button class="modal-close" data-modal="pdfBrandingModal">&times;</button>
+        </div>
+        <div>
+          <div class="form-group">
+            <label class="form-label">Your Organization Name (Optional)</label>
+            <input type="text" class="form-input" id="pdfBrandingInput" placeholder="e.g. My Finance, Family Budget, or leave blank for no branding" />
+          </div>
+          <p style="font-size: 13px; color: var(--text-primary); opacity: 0.8; margin-bottom: 24px; line-height: 1.6">Leave empty to export without any branding. Your name will appear at the top and footer of the PDF.</p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-modal="pdfBrandingModal">Cancel</button>
+            <button type="button" class="btn btn-primary" id="confirmPdfExportBtn">
+              <span>📥</span>
+              <span>Export PDF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ==================== APP STATE & STORAGE ====================
+      const app = {
+        projects: [],
+        tasks: [],
+        goals: [],
+        notes: [],
+        settings: {
+          theme: "light",
+          dateFormat: "MM/DD/YYYY",
+          currency: "USD",
+        },
+        editingId: null,
+        editingType: null,
+      };
+
+      // ==================== INITIALIZATION ====================
+      document.addEventListener("DOMContentLoaded", () => {
+        loadData();
+        initializeSampleData();
+        setupEventListeners();
+        updateTaskProjectFilterSelect();
+        updateDashboard();
+        renderProjects();
+        initCalendar();
+      });
+
+      function initializeSampleData() {
+        // Only add sample data if planner is empty
+        if (app.projects.length === 0) {
+          const today = new Date();
+          const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+          const nextMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+          const sixWeeks = new Date(today.getTime() + 42 * 24 * 60 * 60 * 1000);
+
+          // Sample Projects
+          app.projects = [
+            {
+              id: "1001",
+              name: "Website Redesign",
+              description: "Complete redesign of company website with new branding",
+              category: "Design",
+              priority: "high",
+              personInCharge: "Sarah Johnson",
+              status: "in-progress",
+              startDate: formatDateForInput(today),
+              dueDate: formatDateForInput(nextMonth),
+              progress: 65,
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "1002",
+              name: "Mobile App Development",
+              description: "Native iOS and Android app for customer engagement",
+              category: "Development",
+              priority: "high",
+              personInCharge: "Michael Chen",
+              status: "in-progress",
+              startDate: formatDateForInput(new Date(today.getTime() - 14 * 24 * 60 * 60 * 1000)),
+              dueDate: formatDateForInput(sixWeeks),
+              progress: 40,
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "1003",
+              name: "Marketing Campaign Q1",
+              description: "Spring marketing campaign and social media strategy",
+              category: "Marketing",
+              priority: "medium",
+              personInCharge: "Emma Williams",
+              status: "not-started",
+              startDate: formatDateForInput(nextWeek),
+              dueDate: formatDateForInput(nextMonth),
+              progress: 0,
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "1004",
+              name: "Database Migration",
+              description: "Migrate from legacy database to modern cloud infrastructure",
+              category: "Infrastructure",
+              priority: "high",
+              personInCharge: "James Martinez",
+              status: "in-progress",
+              startDate: formatDateForInput(new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000)),
+              dueDate: formatDateForInput(nextMonth),
+              progress: 55,
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "1005",
+              name: "Team Training Program",
+              description: "Professional development and training for team members",
+              category: "HR",
+              priority: "medium",
+              personInCharge: "Lisa Anderson",
+              status: "completed",
+              startDate: formatDateForInput(new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000)),
+              dueDate: formatDateForInput(today),
+              progress: 100,
+              createdAt: new Date().toISOString(),
+            },
+          ];
+
+          // Sample Tasks
+          app.tasks = [
+            {
+              id: "2001",
+              name: "Design homepage mockups",
+              projectId: "1001",
+              dueDate: formatDateForInput(new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000)),
+              priority: "high",
+              status: "in-progress",
+              notes: "Need 3-4 design variations with responsive layouts",
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "2002",
+              name: "Setup project repository",
+              projectId: "1002",
+              dueDate: formatDateForInput(nextWeek),
+              priority: "high",
+              status: "completed",
+              notes: "Git repository with proper branch strategy",
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "2003",
+              name: "Prepare social media calendar",
+              projectId: "1003",
+              dueDate: formatDateForInput(new Date(today.getTime() + 5 * 24 * 60 * 60 * 1000)),
+              priority: "medium",
+              status: "not-started",
+              notes: "Content for all platforms for Q1",
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "2004",
+              name: "Database backup procedures",
+              projectId: "1004",
+              dueDate: formatDateForInput(nextWeek),
+              priority: "high",
+              status: "in-progress",
+              notes: "Automated backup and recovery testing",
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "2005",
+              name: "Implement API endpoints",
+              projectId: "1002",
+              dueDate: formatDateForInput(new Date(today.getTime() + 10 * 24 * 60 * 60 * 1000)),
+              priority: "high",
+              status: "in-progress",
+              notes: "REST API for mobile app integration",
+              createdAt: new Date().toISOString(),
+            },
+          ];
+
+          // Sample Goals
+          app.goals = [
+            {
+              id: "3001",
+              name: "Launch redesigned website",
+              description: "Deploy new website design and ensure 99.9% uptime",
+              projectId: "1001",
+              startDate: formatDateForInput(today),
+              targetDate: formatDateForInput(nextMonth),
+              status: "in-progress",
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "3002",
+              name: "Complete app beta testing",
+              description: "Achieve 90%+ test coverage and zero critical bugs",
+              projectId: "1002",
+              startDate: formatDateForInput(new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000)),
+              targetDate: formatDateForInput(new Date(today.getTime() + 20 * 24 * 60 * 60 * 1000)),
+              status: "in-progress",
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "3003",
+              name: "Increase social media engagement",
+              description: "50% increase in followers and engagement rates",
+              projectId: "1003",
+              startDate: formatDateForInput(nextWeek),
+              targetDate: formatDateForInput(nextMonth),
+              status: "not-started",
+              createdAt: new Date().toISOString(),
+            },
+          ];
+
+          // Sample Notes
+          app.notes = [
+            {
+              id: "4001",
+              title: "Website Design Inspiration",
+              projectId: "1001",
+              content: "Collected references:\n- Minimal design trends\n- Dark mode support\n- Mobile-first approach\n- Accessibility standards",
+              category: "idea",
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "4002",
+              title: "Database Migration Checklist",
+              projectId: "1004",
+              content: "☐ Data audit and cleanup\n☐ Schema validation\n☐ Performance testing\n☐ Rollback procedures\n☐ Team training",
+              category: "checklist",
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "4003",
+              title: "Marketing Strategy Notes",
+              projectId: "1003",
+              content: "Key Focus Areas:\n- Email marketing optimization\n- Content marketing strategy\n- Influencer partnerships\n- Budget allocation",
+              category: "important",
+              createdAt: new Date().toISOString(),
+            },
+          ];
+
+          autosave();
+        }
+      }
+
+      function formatDateForInput(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      // ==================== DATA MANAGEMENT ====================
+      function loadData() {
+        const stored = localStorage.getItem("appData");
+        if (stored) {
+          const data = JSON.parse(stored);
+          app.projects = data.projects || [];
+          app.tasks = data.tasks || [];
+          app.goals = data.goals || [];
+          app.notes = data.notes || [];
+          app.settings = data.settings || app.settings;
+        }
+        applyTheme(app.settings.theme);
+        updateSettingsUI();
+      }
+
+      function saveData() {
+        localStorage.setItem(
+          "appData",
+          JSON.stringify({
+            projects: app.projects,
+            tasks: app.tasks,
+            goals: app.goals,
+            notes: app.notes,
+            settings: app.settings,
+          }),
+        );
+        showToast("Data saved successfully", "success");
+      }
+
+      function autosave() {
+        localStorage.setItem(
+          "appData",
+          JSON.stringify({
+            projects: app.projects,
+            tasks: app.tasks,
+            goals: app.goals,
+            notes: app.notes,
+            settings: app.settings,
+          }),
+        );
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      function setupEventListeners() {
+        // Navigation
+        document.querySelectorAll(".nav-item").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const section = e.currentTarget.dataset.section;
+            switchSection(section);
+          });
+        });
+
+        // Collapse sidebar
+        document.getElementById("collapseBtn").addEventListener("click", () => {
+          document.querySelector(".sidebar").classList.toggle("collapsed");
+        });
+
+        // Theme toggle
+        document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+
+        // Modal close buttons
+        document.querySelectorAll(".modal-close").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const modalId = e.currentTarget.dataset.modal;
+            closeModal(modalId);
+          });
+        });
+
+        document.querySelectorAll(".modal-actions .btn-secondary").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const modal = e.currentTarget.closest(".modal");
+            closeModal(modal.id);
+          });
+        });
+
+        // Modal backdrop click
+        document.querySelectorAll(".modal").forEach((modal) => {
+          modal.addEventListener("click", (e) => {
+            if (e.target === modal) {
+              closeModal(modal.id);
+            }
+          });
+        });
+
+        // Project modal
+        document.getElementById("addProjectBtn").addEventListener("click", () => {
+          app.editingId = null;
+          openModal("projectModal", "Add Project");
+          document.getElementById("projectForm").reset();
+        });
+
+        document.getElementById("projectForm").addEventListener("submit", saveProject);
+        document.getElementById("projectProgress").addEventListener("input", (e) => {
+          document.getElementById("projectProgressValue").textContent = e.target.value;
+        });
+
+        // Task modal
+        document.getElementById("addTaskBtn").addEventListener("click", () => {
+          app.editingId = null;
+          openModal("taskModal", "Add Task");
+          document.getElementById("taskForm").reset();
+          updateTaskProjectSelect();
+        });
+
+        document.getElementById("taskForm").addEventListener("submit", saveTask);
+
+        // Goal modal
+        document.getElementById("addGoalBtn").addEventListener("click", () => {
+          app.editingId = null;
+          openModal("goalModal", "Add Goal");
+          document.getElementById("goalForm").reset();
+          updateGoalProjectSelect();
+        });
+
+        document.getElementById("goalForm").addEventListener("submit", saveGoal);
+
+        // Note modal
+        document.getElementById("addNoteBtn").addEventListener("click", () => {
+          app.editingId = null;
+          openModal("noteModal", "Add Note");
+          document.getElementById("noteForm").reset();
+          updateNoteProjectSelect();
+        });
+
+        document.getElementById("noteForm").addEventListener("submit", saveNote);
+
+        // About modal
+        document.getElementById("aboutBtn").addEventListener("click", () => {
+          document.getElementById("aboutModal").classList.add("active");
+        });
+
+        // Search and filters
+        document.getElementById("projectSearch").addEventListener("input", renderProjects);
+        document.getElementById("projectStatusFilter").addEventListener("change", renderProjects);
+        document.getElementById("projectPriorityFilter").addEventListener("change", renderProjects);
+        document.getElementById("projectSortBy").addEventListener("change", renderProjects);
+
+        document.getElementById("taskSearch").addEventListener("input", renderTasks);
+        document.getElementById("taskProjectFilter").addEventListener("change", renderTasks);
+        document.getElementById("taskStatusFilter").addEventListener("change", renderTasks);
+        document.getElementById("taskPriorityFilter").addEventListener("change", renderTasks);
+
+        // Calendar navigation
+        document.getElementById("prevMonth").addEventListener("click", () => previousMonth());
+        document.getElementById("nextMonth").addEventListener("click", () => nextMonth());
+        document.getElementById("todayMonth").addEventListener("click", () => goToToday());
+
+        // Export/Import
+        document.getElementById("backupBtn").addEventListener("click", backupData);
+        document.getElementById("restoreBtn").addEventListener("click", () => {
+          document.getElementById("restoreInput").click();
+        });
+        document.getElementById("restoreInput").addEventListener("change", restoreData);
+        document.getElementById("exportCsvBtn").addEventListener("click", exportToCSV);
+        document.getElementById("exportPdfBtn").addEventListener("click", () => {
+          document.getElementById("pdfBrandingInput").value = "";
+          document.getElementById("pdfBrandingModal").classList.add("active");
+        });
+        document.getElementById("confirmPdfExportBtn").addEventListener("click", () => {
+          const brandName = document.getElementById("pdfBrandingInput").value;
+          document.getElementById("pdfBrandingModal").classList.remove("active");
+          exportToPDF(brandName);
+        });
+
+        // Settings
+        document.getElementById("dateFormatSetting").addEventListener("change", (e) => {
+          app.settings.dateFormat = e.target.value;
+          autosave();
+        });
+
+        document.getElementById("currencySetting").addEventListener("change", (e) => {
+          app.settings.currency = e.target.value;
+          autosave();
+        });
+
+        document.getElementById("themeSetting").addEventListener("change", (e) => {
+          app.settings.theme = e.target.value;
+          applyTheme(e.target.value);
+          autosave();
+        });
+
+        document.getElementById("resetAllBtn").addEventListener("click", () => {
+          if (confirm("Are you sure? This will delete ALL data and cannot be undone.")) {
+            app.projects = [];
+            app.tasks = [];
+            app.goals = [];
+            app.notes = [];
+            autosave();
+            showToast("All data has been reset", "success");
+            updateDashboard();
+            renderProjects();
+          }
+        });
+      }
+
+      // ==================== SECTION MANAGEMENT ====================
+      function switchSection(sectionId) {
+        // Update active nav item
+        document.querySelectorAll(".nav-item").forEach((item) => {
+          item.classList.remove("active");
+        });
+        document.querySelector(`[data-section="${sectionId}"]`).classList.add("active");
+
+        // Update active section
+        document.querySelectorAll(".section").forEach((section) => {
+          section.classList.remove("active");
+        });
+        document.getElementById(sectionId).classList.add("active");
+
+        // Update header title
+        const titles = {
+          dashboard: "📊 Dashboard",
+          projects: "📁 Projects",
+          tasks: "✅ Tasks",
+          goals: "🎯 Goals & Milestones",
+          calendar: "📅 Calendar",
+          notes: "📝 Notes",
+          progress: "📈 Progress",
+          tools: "⚙️ Data Tools",
+          export: "📤 Export",
+          settings: "⚙️ Settings",
+        };
+        document.getElementById("headerTitle").textContent = titles[sectionId] || sectionId;
+
+        // Refresh section data
+        if (sectionId === "dashboard") {
+          updateDashboard();
+        } else if (sectionId === "projects") {
+          renderProjects();
+        } else if (sectionId === "tasks") {
+          renderTasks();
+        } else if (sectionId === "goals") {
+          renderGoals();
+        } else if (sectionId === "calendar") {
+          renderCalendar();
+        } else if (sectionId === "notes") {
+          renderNotes();
+        } else if (sectionId === "progress") {
+          renderProgress();
+        }
+      }
+
+      // ==================== MODAL MANAGEMENT ====================
+      function openModal(modalId, title) {
+        document.getElementById(modalId).classList.add("active");
+        const modalTitle = document.getElementById(modalId + "Title");
+        if (modalTitle) {
+          modalTitle.textContent = title;
+        }
+      }
+
+      function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove("active");
+      }
+
+      // ==================== PROJECT MANAGEMENT ====================
+      function saveProject(e) {
+        e.preventDefault();
+
+        const project = {
+          id: app.editingId || Date.now().toString(),
+          name: document.getElementById("projectName").value,
+          description: document.getElementById("projectDescription").value,
+          category: document.getElementById("projectCategory").value,
+          priority: document.getElementById("projectPriority").value,
+          personInCharge: document.getElementById("projectPersonInCharge").value,
+          status: document.getElementById("projectStatus").value,
+          startDate: document.getElementById("projectStartDate").value,
+          dueDate: document.getElementById("projectDueDate").value,
+          progress: parseInt(document.getElementById("projectProgress").value),
+          createdAt: app.editingId ? app.projects.find((p) => p.id === app.editingId).createdAt : new Date().toISOString(),
+        };
+
+        if (app.editingId) {
+          const index = app.projects.findIndex((p) => p.id === app.editingId);
+          app.projects[index] = project;
+          showToast("Project updated", "success");
+        } else {
+          app.projects.push(project);
+          showToast("Project created", "success");
+        }
+
+        autosave();
+        closeModal("projectModal");
+        renderProjects();
+        updateDashboard();
+        updateTaskProjectSelect();
+        updateTaskProjectFilterSelect();
+        updateGoalProjectSelect();
+        updateNoteProjectSelect();
+      }
+
+      function deleteProject(id) {
+        if (confirm("Delete this project and all associated tasks?")) {
+          app.projects = app.projects.filter((p) => p.id !== id);
+          app.tasks = app.tasks.filter((t) => t.projectId !== id);
+          app.goals = app.goals.filter((g) => g.projectId !== id);
+          app.notes = app.notes.filter((n) => n.projectId !== id);
+          autosave();
+          renderProjects();
+          updateDashboard();
+          renderCalendar();
+          updateTaskProjectFilterSelect();
+          showToast("Project deleted", "success");
+        }
+      }
+
+      function duplicateProject(id) {
+        const original = app.projects.find((p) => p.id === id);
+        if (original) {
+          const duplicate = {
+            ...original,
+            id: Date.now().toString(),
+            name: original.name + " (Copy)",
+            createdAt: new Date().toISOString(),
+          };
+          app.projects.push(duplicate);
+          autosave();
+          renderProjects();
+          updateDashboard();
+          renderCalendar();
+          updateTaskProjectFilterSelect();
+          showToast("Project duplicated", "success");
+        }
+      }
+
+      function editProject(id) {
+        app.editingId = id;
+        const project = app.projects.find((p) => p.id === id);
+        if (project) {
+          document.getElementById("projectName").value = project.name;
+          document.getElementById("projectDescription").value = project.description;
+          document.getElementById("projectCategory").value = project.category;
+          document.getElementById("projectPriority").value = project.priority;
+          document.getElementById("projectPersonInCharge").value = project.personInCharge || "";
+          document.getElementById("projectStatus").value = project.status;
+          document.getElementById("projectStartDate").value = project.startDate;
+          document.getElementById("projectDueDate").value = project.dueDate;
+          document.getElementById("projectProgress").value = project.progress;
+          document.getElementById("projectProgressValue").textContent = project.progress;
+          openModal("projectModal", "Edit Project");
+        }
+      }
+
+      function renderProjects() {
+        const container = document.getElementById("projectsList");
+        let projects = [...app.projects];
+
+        // Search
+        const searchTerm = document.getElementById("projectSearch").value.toLowerCase();
+        projects = projects.filter((p) => p.name.toLowerCase().includes(searchTerm) || p.description.toLowerCase().includes(searchTerm) || p.category.toLowerCase().includes(searchTerm));
+
+        // Filter by status
+        const statusFilter = document.getElementById("projectStatusFilter").value;
+        if (statusFilter) {
+          projects = projects.filter((p) => p.status === statusFilter);
+        }
+
+        // Filter by priority
+        const priorityFilter = document.getElementById("projectPriorityFilter").value;
+        if (priorityFilter) {
+          projects = projects.filter((p) => p.priority === priorityFilter);
+        }
+
+        // Sort
+        const sortBy = document.getElementById("projectSortBy").value;
+        switch (sortBy) {
+          case "date-asc":
+            projects.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+            break;
+          case "date-desc":
+            projects.sort((a, b) => new Date(b.dueDate) - new Date(a.dueDate));
+            break;
+          case "name":
+            projects.sort((a, b) => a.name.localeCompare(b.name));
+            break;
+          case "progress":
+            projects.sort((a, b) => b.progress - a.progress);
+            break;
+        }
+
+        if (projects.length === 0) {
+          container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📁</div>
+                        <div class="empty-state-title">No projects found</div>
+                        <div class="empty-state-text">Create your first project to get started</div>
+                        <button class="btn btn-primary" id="addProjectBtnEmpty">
+                            <span>+</span>
+                            <span>New Project</span>
+                        </button>
+                    </div>
+                `;
+          document.getElementById("addProjectBtnEmpty").addEventListener("click", () => {
+            document.getElementById("addProjectBtn").click();
+          });
+          return;
+        }
+
+        container.innerHTML = projects
+          .map(
+            (project) => `
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">${escapeHtml(project.name)}</div>
+                            <div style="margin-top: 8px; display: flex; gap: 8px;">
+                                <span class="card-badge badge-priority-${project.priority}">${project.priority.toUpperCase()}</span>
+                                <span class="card-badge badge-status-${project.status.replace("-", "-")}">${getStatusLabel(project.status)}</span>
+                                ${project.category ? `<span class="card-badge" style="background: rgba(139, 157, 131, 0.2); color: var(--color-primary);">${escapeHtml(project.category)}</span>` : ""}
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="editProject('${project.id}')" title="Edit">✏️</button>
+                            <button class="btn-icon" onclick="duplicateProject('${project.id}')" title="Duplicate">📋</button>
+                            <button class="btn-icon" onclick="deleteProject('${project.id}')" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+
+                    ${project.description ? `<p style="margin-bottom: 16px; opacity: 0.8;">${escapeHtml(project.description)}</p>` : ""}
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; padding: 16px; background: var(--bg-primary); border-radius: 8px;">
+                        <div>
+                            <div style="font-size: 12px; text-transform: uppercase; color: var(--color-primary); font-weight: 600; margin-bottom: 4px;">Start Date</div>
+                            <div style="font-size: 14px;">${project.startDate ? formatDate(project.startDate) : "—"}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; text-transform: uppercase; color: var(--color-primary); font-weight: 600; margin-bottom: 4px;">Due Date</div>
+                            <div style="font-size: 14px;">${project.dueDate ? formatDate(project.dueDate) : "—"}</div>
+                        </div>
+                    </div>
+
+                    ${project.personInCharge ? `<div style="margin-bottom: 16px; padding: 12px; background: rgba(139, 157, 131, 0.1); border-radius: 8px;"><span style="font-size: 12px; text-transform: uppercase; color: var(--color-primary); font-weight: 600;">👤 In Charge:</span> <span style="margin-left: 8px;">${escapeHtml(project.personInCharge)}</span></div>` : ""}
+
+                    <div style="margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <div style="font-size: 12px; text-transform: uppercase; color: var(--color-primary); font-weight: 600;">Progress</div>
+                            <div style="font-size: 14px; font-weight: 700;">${project.progress}%</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${project.progress}%"></div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; margin-top: 12px;">
+                        <button class="btn btn-secondary btn-sm" onclick="switchToTasksForProject('${project.id}')">
+                            <span>Tasks (${app.tasks.filter((t) => t.projectId === project.id).length})</span>
+                        </button>
+                    </div>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      // ==================== TASK MANAGEMENT ====================
+      function saveTask(e) {
+        e.preventDefault();
+
+        const task = {
+          id: app.editingId || Date.now().toString(),
+          name: document.getElementById("taskName").value,
+          projectId: document.getElementById("taskProject").value,
+          dueDate: document.getElementById("taskDueDate").value,
+          priority: document.getElementById("taskPriority").value,
+          status: document.getElementById("taskStatus").value,
+          notes: document.getElementById("taskNotes").value,
+          createdAt: app.editingId ? app.tasks.find((t) => t.id === app.editingId).createdAt : new Date().toISOString(),
+        };
+
+        if (app.editingId) {
+          const index = app.tasks.findIndex((t) => t.id === app.editingId);
+          app.tasks[index] = task;
+          showToast("Task updated", "success");
+        } else {
+          app.tasks.push(task);
+          showToast("Task created", "success");
+        }
+
+        autosave();
+        closeModal("taskModal");
+        renderTasks();
+        updateDashboard();
+      }
+
+      function deleteTask(id) {
+        app.tasks = app.tasks.filter((t) => t.id !== id);
+        autosave();
+        renderTasks();
+        updateDashboard();
+        showToast("Task deleted", "success");
+      }
+
+      function editTask(id) {
+        app.editingId = id;
+        const task = app.tasks.find((t) => t.id === id);
+        if (task) {
+          document.getElementById("taskName").value = task.name;
+          document.getElementById("taskProject").value = task.projectId || "";
+          document.getElementById("taskDueDate").value = task.dueDate;
+          document.getElementById("taskPriority").value = task.priority;
+          document.getElementById("taskStatus").value = task.status;
+          document.getElementById("taskNotes").value = task.notes;
+          openModal("taskModal", "Edit Task");
+        }
+      }
+
+      function toggleTaskStatus(id) {
+        const task = app.tasks.find((t) => t.id === id);
+        if (task) {
+          if (task.status === "completed") {
+            task.status = "not-started";
+          } else if (task.status === "not-started") {
+            task.status = "in-progress";
+          } else {
+            task.status = "completed";
+          }
+          autosave();
+          renderTasks();
+          updateDashboard();
+        }
+      }
+
+      function updateTaskProjectSelect() {
+        const select = document.getElementById("taskProject");
+        select.innerHTML = '<option value="">- Select Project -</option>' + app.projects.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+      }
+
+      function updateTaskProjectFilterSelect() {
+        const select = document.getElementById("taskProjectFilter");
+        const currentValue = select.value;
+        select.innerHTML = '<option value="">All Projects</option>' + app.projects.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+        select.value = currentValue;
+      }
+
+      function renderTasks() {
+        const container = document.getElementById("tasksList");
+        let tasks = [...app.tasks];
+
+        // Search
+        const searchTerm = document.getElementById("taskSearch").value.toLowerCase();
+        tasks = tasks.filter((t) => t.name.toLowerCase().includes(searchTerm) || t.notes.toLowerCase().includes(searchTerm));
+
+        // Filter by project
+        const projectFilter = document.getElementById("taskProjectFilter").value;
+        if (projectFilter) {
+          tasks = tasks.filter((t) => t.projectId === projectFilter);
+        }
+
+        // Filter by status
+        const statusFilter = document.getElementById("taskStatusFilter").value;
+        if (statusFilter) {
+          tasks = tasks.filter((t) => t.status === statusFilter);
+        }
+
+        // Filter by priority
+        const priorityFilter = document.getElementById("taskPriorityFilter").value;
+        if (priorityFilter) {
+          tasks = tasks.filter((t) => t.priority === priorityFilter);
+        }
+
+        // Sort by due date
+        tasks.sort((a, b) => {
+          const dateA = new Date(a.dueDate || "9999-12-31");
+          const dateB = new Date(b.dueDate || "9999-12-31");
+          return dateA - dateB;
+        });
+
+        if (tasks.length === 0) {
+          container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <div class="empty-state-title">No tasks found</div>
+                        <div class="empty-state-text">Create your first task to get started</div>
+                        <button class="btn btn-primary" id="addTaskBtnEmpty">
+                            <span>+</span>
+                            <span>New Task</span>
+                        </button>
+                    </div>
+                `;
+          document.getElementById("addTaskBtnEmpty").addEventListener("click", () => {
+            document.getElementById("addTaskBtn").click();
+          });
+          return;
+        }
+
+        container.innerHTML = tasks
+          .map((task) => {
+            const project = app.projects.find((p) => p.id === task.projectId);
+            return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">${escapeHtml(task.name)}</div>
+                                ${project ? `<div style="font-size: 13px; color: var(--color-primary); margin-top: 4px;">📁 ${escapeHtml(project.name)}</div>` : ""}
+                                <div style="margin-top: 8px; display: flex; gap: 8px;">
+                                    <span class="card-badge badge-priority-${task.priority}">${task.priority.toUpperCase()}</span>
+                                    <span class="card-badge badge-status-${task.status.replace("-", "-")}">${getStatusLabel(task.status)}</span>
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn-icon" onclick="toggleTaskStatus('${task.id}')" title="Toggle Status">✔️</button>
+                                <button class="btn-icon" onclick="editTask('${task.id}')" title="Edit">✏️</button>
+                                <button class="btn-icon" onclick="deleteTask('${task.id}')" title="Delete">🗑️</button>
+                            </div>
+                        </div>
+
+                        ${task.notes ? `<p style="margin-bottom: 12px; opacity: 0.8;">📝 ${escapeHtml(task.notes)}</p>` : ""}
+
+                        <div style="display: flex; gap: 16px; font-size: 13px;">
+                            ${task.dueDate ? `<div><span style="color: var(--color-primary); font-weight: 600;">Due:</span> ${formatDate(task.dueDate)}</div>` : ""}
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      // ==================== GOALS & MILESTONES ====================
+      function saveGoal(e) {
+        e.preventDefault();
+
+        const goal = {
+          id: app.editingId || Date.now().toString(),
+          name: document.getElementById("goalName").value,
+          description: document.getElementById("goalDescription").value,
+          projectId: document.getElementById("goalProject").value,
+          startDate: document.getElementById("goalStartDate").value,
+          targetDate: document.getElementById("goalTargetDate").value,
+          status: document.getElementById("goalStatus").value,
+          createdAt: app.editingId ? app.goals.find((g) => g.id === app.editingId).createdAt : new Date().toISOString(),
+        };
+
+        if (app.editingId) {
+          const index = app.goals.findIndex((g) => g.id === app.editingId);
+          app.goals[index] = goal;
+          showToast("Goal updated", "success");
+        } else {
+          app.goals.push(goal);
+          showToast("Goal created", "success");
+        }
+
+        autosave();
+        closeModal("goalModal");
+        renderGoals();
+      }
+
+      function deleteGoal(id) {
+        app.goals = app.goals.filter((g) => g.id !== id);
+        autosave();
+        renderGoals();
+        showToast("Goal deleted", "success");
+      }
+
+      function editGoal(id) {
+        app.editingId = id;
+        const goal = app.goals.find((g) => g.id === id);
+        if (goal) {
+          document.getElementById("goalName").value = goal.name;
+          document.getElementById("goalDescription").value = goal.description;
+          document.getElementById("goalProject").value = goal.projectId || "";
+          document.getElementById("goalStartDate").value = goal.startDate;
+          document.getElementById("goalTargetDate").value = goal.targetDate;
+          document.getElementById("goalStatus").value = goal.status;
+          openModal("goalModal", "Edit Goal");
+        }
+      }
+
+      function updateGoalProjectSelect() {
+        const select = document.getElementById("goalProject");
+        select.innerHTML = '<option value="">No project</option>' + app.projects.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+      }
+
+      function toggleGoalStatus(id) {
+        const goal = app.goals.find((g) => g.id === id);
+        if (goal) {
+          if (goal.status === "completed") {
+            goal.status = "not-started";
+          } else if (goal.status === "not-started") {
+            goal.status = "in-progress";
+          } else {
+            goal.status = "completed";
+          }
+          autosave();
+          renderGoals();
+        }
+      }
+
+      function renderGoals() {
+        const container = document.getElementById("goalsList");
+        if (app.goals.length === 0) {
+          container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎯</div>
+                        <div class="empty-state-title">No goals yet</div>
+                        <div class="empty-state-text">Set your first goal to start your journey</div>
+                        <button class="btn btn-primary" id="addGoalBtnEmpty">
+                            <span>+</span>
+                            <span>New Goal</span>
+                        </button>
+                    </div>
+                `;
+          document.getElementById("addGoalBtnEmpty").addEventListener("click", () => {
+            document.getElementById("addGoalBtn").click();
+          });
+          return;
+        }
+
+        container.innerHTML = app.goals
+          .map((goal) => {
+            const project = app.projects.find((p) => p.id === goal.projectId);
+            return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">${escapeHtml(goal.name)}</div>
+                                ${project ? `<div style="font-size: 13px; color: var(--color-primary); margin-top: 4px;">📁 ${escapeHtml(project.name)}</div>` : ""}
+                                <div style="margin-top: 8px;">
+                                    <span class="card-badge badge-status-${goal.status.replace("-", "-")}">${getStatusLabel(goal.status)}</span>
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn-icon" onclick="toggleGoalStatus('${goal.id}')" title="Toggle Status">✔️</button>
+                                <button class="btn-icon" onclick="editGoal('${goal.id}')" title="Edit">✏️</button>
+                                <button class="btn-icon" onclick="deleteGoal('${goal.id}')" title="Delete">🗑️</button>
+                            </div>
+                        </div>
+
+                        ${goal.description ? `<p style="margin-bottom: 12px; opacity: 0.8;">${escapeHtml(goal.description)}</p>` : ""}
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 12px; background: var(--bg-primary); border-radius: 8px;">
+                            <div>
+                                <div style="font-size: 12px; text-transform: uppercase; color: var(--color-primary); font-weight: 600; margin-bottom: 4px;">Start Date</div>
+                                <div style="font-size: 14px;">${goal.startDate ? formatDate(goal.startDate) : "—"}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; text-transform: uppercase; color: var(--color-primary); font-weight: 600; margin-bottom: 4px;">Target Date</div>
+                                <div style="font-size: 14px;">${goal.targetDate ? formatDate(goal.targetDate) : "—"}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      // ==================== NOTES ====================
+      function saveNote(e) {
+        e.preventDefault();
+
+        const note = {
+          id: app.editingId || Date.now().toString(),
+          title: document.getElementById("noteTitle").value,
+          projectId: document.getElementById("noteProject").value,
+          content: document.getElementById("noteContent").value,
+          category: document.getElementById("noteCategory").value,
+          createdAt: app.editingId ? app.notes.find((n) => n.id === app.editingId).createdAt : new Date().toISOString(),
+        };
+
+        if (app.editingId) {
+          const index = app.notes.findIndex((n) => n.id === app.editingId);
+          app.notes[index] = note;
+          showToast("Note updated", "success");
+        } else {
+          app.notes.push(note);
+          showToast("Note created", "success");
+        }
+
+        autosave();
+        closeModal("noteModal");
+        renderNotes();
+      }
+
+      function deleteNote(id) {
+        app.notes = app.notes.filter((n) => n.id !== id);
+        autosave();
+        renderNotes();
+        showToast("Note deleted", "success");
+      }
+
+      function editNote(id) {
+        app.editingId = id;
+        const note = app.notes.find((n) => n.id === id);
+        if (note) {
+          document.getElementById("noteTitle").value = note.title;
+          document.getElementById("noteProject").value = note.projectId || "";
+          document.getElementById("noteContent").value = note.content;
+          document.getElementById("noteCategory").value = note.category;
+          openModal("noteModal", "Edit Note");
+        }
+      }
+
+      function updateNoteProjectSelect() {
+        const select = document.getElementById("noteProject");
+        select.innerHTML = '<option value="">No project</option>' + app.projects.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+      }
+
+      function renderNotes() {
+        const container = document.getElementById("notesList");
+        if (app.notes.length === 0) {
+          container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <div class="empty-state-title">No notes yet</div>
+                        <div class="empty-state-text">Create your first note to capture ideas</div>
+                        <button class="btn btn-primary" id="addNoteBtnEmpty">
+                            <span>+</span>
+                            <span>New Note</span>
+                        </button>
+                    </div>
+                `;
+          document.getElementById("addNoteBtnEmpty").addEventListener("click", () => {
+            document.getElementById("addNoteBtn").click();
+          });
+          return;
+        }
+
+        container.innerHTML = app.notes
+          .map((note) => {
+            const project = app.projects.find((p) => p.id === note.projectId);
+            const categoryLabels = {
+              general: "📌 Note",
+              idea: "💡 Idea",
+              important: "⭐ Important",
+              link: "🔗 Link",
+              checklist: "☑️ Checklist",
+            };
+            return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">${escapeHtml(note.title)}</div>
+                                ${project ? `<div style="font-size: 13px; color: var(--color-primary); margin-top: 4px;">📁 ${escapeHtml(project.name)}</div>` : ""}
+                                <div style="margin-top: 8px;">
+                                    <span class="card-badge" style="background: rgba(139, 157, 131, 0.2); color: var(--color-primary);">${categoryLabels[note.category] || note.category}</span>
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn-icon" onclick="editNote('${note.id}')" title="Edit">✏️</button>
+                                <button class="btn-icon" onclick="deleteNote('${note.id}')" title="Delete">🗑️</button>
+                            </div>
+                        </div>
+
+                        ${note.content ? `<div style="margin-top: 12px; padding: 12px; background: var(--bg-primary); border-radius: 8px; white-space: pre-wrap; word-wrap: break-word; font-size: 14px;">${escapeHtml(note.content)}</div>` : ""}
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      // ==================== DASHBOARD ====================
+      function updateDashboard() {
+        // Total projects
+        document.getElementById("totalProjects").textContent = app.projects.length;
+
+        // Active projects
+        const activeProjects = app.projects.filter((p) => p.status === "in-progress").length;
+        document.getElementById("activeProjects").textContent = activeProjects;
+
+        // Completed projects
+        const completedProjects = app.projects.filter((p) => p.status === "completed").length;
+        document.getElementById("completedProjects").textContent = completedProjects;
+
+        // Tasks remaining
+        const tasksRemaining = app.tasks.filter((t) => t.status !== "completed").length;
+        document.getElementById("tasksRemaining").textContent = tasksRemaining;
+
+        // Upcoming deadlines (next 7 days)
+        const today = new Date();
+        const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+        const upcomingProjects = app.projects.filter((p) => {
+          const dueDate = new Date(p.dueDate);
+          return dueDate >= today && dueDate <= nextWeek && p.status !== "completed";
+        });
+
+        const upcomingTasks = app.tasks.filter((t) => {
+          const dueDate = new Date(t.dueDate);
+          return dueDate >= today && dueDate <= nextWeek && t.status !== "completed";
+        });
+
+        const totalUpcoming = upcomingProjects.length + upcomingTasks.length;
+        document.getElementById("upcomingDeadlines").textContent = totalUpcoming;
+
+        // Overall progress
+        if (app.projects.length > 0) {
+          const totalProgress = app.projects.reduce((sum, p) => sum + p.progress, 0);
+          const avgProgress = Math.round(totalProgress / app.projects.length);
+          document.getElementById("overallProgress").textContent = avgProgress + "%";
+          document.getElementById("overallProgressBar").style.width = avgProgress + "%";
+        } else {
+          document.getElementById("overallProgress").textContent = "0%";
+          document.getElementById("overallProgressBar").style.width = "0%";
+        }
+
+        // Upcoming deadlines list
+        const allUpcoming = [
+          ...upcomingProjects.map((p) => ({
+            type: "project",
+            name: p.name,
+            date: p.dueDate,
+            priority: p.priority,
+          })),
+          ...upcomingTasks.map((t) => ({
+            type: "task",
+            name: t.name,
+            date: t.dueDate,
+            priority: t.priority,
+          })),
+        ].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        const listContainer = document.getElementById("upcomingDeadlinesList");
+        if (allUpcoming.length === 0) {
+          listContainer.innerHTML = `
+                    <div class="empty-state" style="padding: 24px;">
+                        <div class="empty-state-icon">✨</div>
+                        <div class="empty-state-text">No upcoming deadlines in the next 7 days</div>
+                    </div>
+                `;
+        } else {
+          listContainer.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;">
+                        ${allUpcoming
+                          .map(
+                            (item) => `
+                            <div class="card">
+                                <div style="display: flex; justify-content: space-between; align-items: start;">
+                                    <div>
+                                        <div style="font-size: 14px; font-weight: 600;">${item.type === "project" ? "📁" : "✅"} ${escapeHtml(item.name)}</div>
+                                        <div style="font-size: 13px; margin-top: 4px; color: var(--color-primary);">${formatDate(item.date)}</div>
+                                    </div>
+                                    <span class="card-badge badge-priority-${item.priority}">${item.priority.toUpperCase()}</span>
+                                </div>
+                            </div>
+                        `,
+                          )
+                          .join("")}
+                    </div>
+                `;
+        }
+
+        // Render charts
+        renderDashboardCharts();
+      }
+
+      // ==================== DASHBOARD CHARTS ====================
+      function renderDashboardCharts() {
+        // Get chart context
+        const projectStatusCtx = document.getElementById("projectStatusChart")?.getContext("2d");
+        const taskStatusCtx = document.getElementById("taskStatusChart")?.getContext("2d");
+        const priorityCtx = document.getElementById("priorityChart")?.getContext("2d");
+        const progressCtx = document.getElementById("progressChart")?.getContext("2d");
+
+        // Destroy existing charts
+        if (window.projectStatusChartInstance) window.projectStatusChartInstance.destroy();
+        if (window.taskStatusChartInstance) window.taskStatusChartInstance.destroy();
+        if (window.priorityChartInstance) window.priorityChartInstance.destroy();
+        if (window.progressChartInstance) window.progressChartInstance.destroy();
+
+        if (!projectStatusCtx || !taskStatusCtx || !priorityCtx || !progressCtx) return;
+
+        const isDarkMode = document.body.classList.contains("dark-mode");
+        const textColor = isDarkMode ? "#F9F6F3" : "#2C2C2C";
+        const gridColor = isDarkMode ? "#4A4A4A" : "#E8DFD7";
+
+        // Project Status Chart (Pie)
+        const projectNotStarted = app.projects.filter((p) => p.status === "not-started").length;
+        const projectInProgress = app.projects.filter((p) => p.status === "in-progress").length;
+        const projectCompleted = app.projects.filter((p) => p.status === "completed").length;
+
+        window.projectStatusChartInstance = new Chart(projectStatusCtx, {
+          type: "doughnut",
+          data: {
+            labels: ["Not Started", "In Progress", "Completed"],
+            datasets: [
+              {
+                data: [projectNotStarted, projectInProgress, projectCompleted],
+                backgroundColor: ["#E8DFD7", "#E8A87C", "#6FA878"],
+                borderColor: isDarkMode ? "#3A3A3A" : "#F9F6F3",
+                borderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: {
+                labels: { color: textColor, font: { size: 13 } },
+                position: "bottom",
+              },
+            },
+          },
+        });
+
+        // Task Status Chart (Pie)
+        const taskNotStarted = app.tasks.filter((t) => t.status === "not-started").length;
+        const taskInProgress = app.tasks.filter((t) => t.status === "in-progress").length;
+        const taskCompleted = app.tasks.filter((t) => t.status === "completed").length;
+
+        window.taskStatusChartInstance = new Chart(taskStatusCtx, {
+          type: "doughnut",
+          data: {
+            labels: ["Not Started", "In Progress", "Completed"],
+            datasets: [
+              {
+                data: [taskNotStarted, taskInProgress, taskCompleted],
+                backgroundColor: ["#D4746B", "#D4956E", "#6FA878"],
+                borderColor: isDarkMode ? "#3A3A3A" : "#F9F6F3",
+                borderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: {
+                labels: { color: textColor, font: { size: 13 } },
+                position: "bottom",
+              },
+            },
+          },
+        });
+
+        // Priority Distribution Chart (Bar)
+        const allItems = [...app.projects, ...app.tasks];
+        const highPriority = allItems.filter((i) => i.priority === "high").length;
+        const mediumPriority = allItems.filter((i) => i.priority === "medium").length;
+        const lowPriority = allItems.filter((i) => i.priority === "low").length;
+
+        window.priorityChartInstance = new Chart(priorityCtx, {
+          type: "bar",
+          data: {
+            labels: ["High", "Medium", "Low"],
+            datasets: [
+              {
+                label: "Count",
+                data: [highPriority, mediumPriority, lowPriority],
+                backgroundColor: ["#D4746B", "#E8A87C", "#7BA8BA"],
+                borderColor: ["#D4746B", "#E8A87C", "#7BA8BA"],
+                borderWidth: 1,
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            indexAxis: "y",
+            plugins: {
+              legend: { display: false },
+            },
+            scales: {
+              x: {
+                ticks: { color: textColor },
+                grid: { color: gridColor },
+              },
+              y: {
+                ticks: { color: textColor },
+                grid: { color: gridColor },
+              },
+            },
+          },
+        });
+
+        // Project Progress Chart (Horizontal Bar)
+        if (app.projects.length > 0) {
+          const topProjects = app.projects.slice(0, 5);
+          window.progressChartInstance = new Chart(progressCtx, {
+            type: "bar",
+            data: {
+              labels: topProjects.map((p) => escapeHtml(p.name).substring(0, 20)),
+              datasets: [
+                {
+                  label: "Progress %",
+                  data: topProjects.map((p) => p.progress),
+                  backgroundColor: topProjects.map((p, i) => {
+                    if (p.progress === 100) return "#6FA878";
+                    if (p.progress >= 75) return "#8B9D83";
+                    if (p.progress >= 50) return "#D4956E";
+                    if (p.progress >= 25) return "#E8A87C";
+                    return "#D4746B";
+                  }),
+                  borderRadius: 6,
+                },
+              ],
+            },
+            options: {
+              indexAxis: "y",
+              responsive: true,
+              maintainAspectRatio: true,
+              plugins: {
+                legend: { display: false },
+              },
+              scales: {
+                x: {
+                  min: 0,
+                  max: 100,
+                  ticks: { color: textColor },
+                  grid: { color: gridColor },
+                },
+                y: {
+                  ticks: { color: textColor },
+                  grid: { color: gridColor },
+                },
+              },
+            },
+          });
+        }
+      }
+      function renderProgress() {
+        const container = document.getElementById("progressList");
+
+        if (app.projects.length === 0) {
+          container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📈</div>
+                        <div class="empty-state-title">No projects to track</div>
+                        <div class="empty-state-text">Create projects to see progress tracking</div>
+                    </div>
+                `;
+          return;
+        }
+
+        container.innerHTML = app.projects
+          .map((project) => {
+            const projectTasks = app.tasks.filter((t) => t.projectId === project.id);
+            const completedTasks = projectTasks.filter((t) => t.status === "completed").length;
+            const taskCompletionRate = projectTasks.length > 0 ? Math.round((completedTasks / projectTasks.length) * 100) : 0;
+
+            return `
+                    <div class="card">
+                        <div class="card-title" style="margin-bottom: 16px;">${escapeHtml(project.name)}</div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                            <div>
+                                <div style="font-size: 12px; text-transform: uppercase; color: var(--color-primary); font-weight: 600; margin-bottom: 8px;">Project Progress</div>
+                                <div style="font-size: 24px; font-weight: 700; margin-bottom: 8px;">${project.progress}%</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${project.progress}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; text-transform: uppercase; color: var(--color-primary); font-weight: 600; margin-bottom: 8px;">Task Completion</div>
+                                <div style="font-size: 24px; font-weight: 700; margin-bottom: 8px;">${taskCompletionRate}%</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${taskCompletionRate}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                            <div style="padding: 12px; background: var(--bg-primary); border-radius: 8px; text-align: center;">
+                                <div style="font-size: 12px; text-transform: uppercase; color: var(--color-primary); font-weight: 600; margin-bottom: 4px;">Total Tasks</div>
+                                <div style="font-size: 20px; font-weight: 700;">${projectTasks.length}</div>
+                            </div>
+                            <div style="padding: 12px; background: var(--bg-primary); border-radius: 8px; text-align: center;">
+                                <div style="font-size: 12px; text-transform: uppercase; color: var(--color-success); font-weight: 600; margin-bottom: 4px;">Completed</div>
+                                <div style="font-size: 20px; font-weight: 700;">${completedTasks}</div>
+                            </div>
+                            <div style="padding: 12px; background: var(--bg-primary); border-radius: 8px; text-align: center;">
+                                <div style="font-size: 12px; text-transform: uppercase; color: var(--color-warning); font-weight: 600; margin-bottom: 4px;">Remaining</div>
+                                <div style="font-size: 20px; font-weight: 700;">${projectTasks.length - completedTasks}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      // ==================== CALENDAR ====================
+      let currentCalendarDate = new Date();
+
+      function initCalendar() {
+        document.getElementById("prevMonth").addEventListener("click", previousMonth);
+        document.getElementById("nextMonth").addEventListener("click", nextMonth);
+        document.getElementById("todayMonth").addEventListener("click", goToToday);
+        document.getElementById("calendarFilter").addEventListener("change", renderCalendar);
+        document.getElementById("calendarAddTask").addEventListener("click", () => {
+          document.getElementById("addTaskBtn").click();
+        });
+        renderCalendar();
+      }
+
+      function calendarDateKey(year, month, day) {
+        return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      }
+
+      function isCalendarOverdue(dateString, status) {
+        if (!dateString || status === "completed") return false;
+        const due = new Date(dateString + "T23:59:59");
+        return due < new Date();
+      }
+
+      function getCalendarEventsForDate(dateKey) {
+        const events = [];
+        const filter = document.getElementById("calendarFilter")?.value || "all";
+
+        if (filter === "all" || filter === "project") {
+          app.projects
+            .filter((p) => p.dueDate === dateKey)
+            .forEach((p) => {
+              events.push({
+                id: p.id,
+                type: "project",
+                name: p.name,
+                date: p.dueDate,
+                status: p.status,
+                priority: p.priority,
+                icon: "📁",
+                overdue: isCalendarOverdue(p.dueDate, p.status),
+                meta: `Project · ${getStatusLabel(p.status)} · ${p.progress}% complete`,
+              });
+            });
+        }
+
+        if (filter === "all" || filter === "task") {
+          app.tasks
+            .filter((t) => t.dueDate === dateKey)
+            .forEach((t) => {
+              const project = app.projects.find((p) => p.id === t.projectId);
+              events.push({
+                id: t.id,
+                type: "task",
+                name: t.name,
+                date: t.dueDate,
+                status: t.status,
+                priority: t.priority,
+                icon: "✅",
+                overdue: isCalendarOverdue(t.dueDate, t.status),
+                meta: `Task${project ? " · " + project.name : ""} · ${getStatusLabel(t.status)}`,
+              });
+            });
+        }
+
+        if (filter === "all" || filter === "goal") {
+          app.goals
+            .filter((g) => g.targetDate === dateKey)
+            .forEach((g) => {
+              const project = app.projects.find((p) => p.id === g.projectId);
+              events.push({
+                id: g.id,
+                type: "goal",
+                name: g.name,
+                date: g.targetDate,
+                status: g.status,
+                priority: "",
+                icon: "🎯",
+                overdue: isCalendarOverdue(g.targetDate, g.status),
+                meta: `Goal / milestone${project ? " · " + project.name : ""} · ${getStatusLabel(g.status)}`,
+              });
+            });
+        }
+
+        return events.sort((a, b) => Number(b.overdue) - Number(a.overdue));
+      }
+
+      function openCalendarEvent(event) {
+        if (event.type === "project") {
+          editProject(event.id);
+        } else if (event.type === "task") {
+          editTask(event.id);
+        } else if (event.type === "goal") {
+          editGoal(event.id);
+        }
+      }
+
+      function openCalendarDay(dateKey) {
+        const events = getCalendarEventsForDate(dateKey);
+        const date = new Date(dateKey + "T12:00:00");
+        const title = date.toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        });
+
+        document.getElementById("calendarDayModalTitle").textContent = title;
+        document.getElementById("calendarDayModalBody").innerHTML = events.length
+          ? events
+              .map(
+                (event) => `
+              <div class="calendar-detail-item" onclick='openCalendarEvent(${JSON.stringify(event).replace(/'/g, "&#39;")})'>
+                <div class="calendar-detail-icon">${event.icon}</div>
+                <div style="min-width:0">
+                  <div class="calendar-detail-title">${escapeHtml(event.name)}</div>
+                  <div class="calendar-detail-meta">${escapeHtml(event.meta)}${event.overdue ? " · OVERDUE" : ""}</div>
+                </div>
+              </div>
+            `,
+              )
+              .join("")
+          : `<div class="empty-state" style="padding:24px">
+                <div class="empty-state-icon">🗓️</div>
+                <div class="empty-state-title">No scheduled items</div>
+                <div class="empty-state-text">There are no project, task, or milestone deadlines on this date.</div>
+             </div>`;
+
+        openModal("calendarDayModal");
+      }
+
+      function renderCalendar() {
+        const year = currentCalendarDate.getFullYear();
+        const month = currentCalendarDate.getMonth();
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        document.getElementById("calendarMonth").textContent = `${monthNames[month]} ${year}`;
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const daysInPrevMonth = new Date(year, month, 0).getDate();
+        const today = new Date();
+
+        let html = `<div class="calendar-shell"><div class="calendar-grid">
+          <div class="calendar-day-header">Sun</div>
+          <div class="calendar-day-header">Mon</div>
+          <div class="calendar-day-header">Tue</div>
+          <div class="calendar-day-header">Wed</div>
+          <div class="calendar-day-header">Thu</div>
+          <div class="calendar-day-header">Fri</div>
+          <div class="calendar-day-header">Sat</div>`;
+
+        // Previous month cells
+        for (let i = firstDay - 1; i >= 0; i--) {
+          const day = daysInPrevMonth - i;
+          html += `<div class="calendar-day other-month">
+            <div class="calendar-day-number">${day}</div>
+          </div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateKey = calendarDateKey(year, month, day);
+          const date = new Date(year, month, day);
+          const isToday = date.toDateString() === today.toDateString();
+          const events = getCalendarEventsForDate(dateKey);
+          const visibleEvents = events.slice(0, 3);
+          const moreCount = Math.max(0, events.length - visibleEvents.length);
+
+          html += `<div class="calendar-day ${isToday ? "today" : ""}" onclick="openCalendarDay('${dateKey}')">
+            <div class="calendar-day-number">${day}</div>
+            <div class="calendar-day-events">
+              ${visibleEvents
+                .map(
+                  (event) => `
+                <div class="calendar-event ${event.type} ${event.overdue ? "overdue" : ""}"
+                     title="${escapeHtml(event.name)}"
+                     onclick='event.stopPropagation(); openCalendarEvent(${JSON.stringify(event).replace(/'/g, "&#39;")})'>
+                  <span class="calendar-event-icon">${event.icon}</span>
+                  <span class="calendar-event-name">${escapeHtml(event.name)}</span>
+                </div>
+              `,
+                )
+                .join("")}
+              ${moreCount ? `<div class="calendar-more">+${moreCount} more</div>` : ""}
+            </div>
+          </div>`;
+        }
+
+        const totalCells = 42;
+        const filledCells = firstDay + daysInMonth;
+        for (let day = 1; day <= totalCells - filledCells; day++) {
+          html += `<div class="calendar-day other-month"><div class="calendar-day-number">${day}</div></div>`;
+        }
+
+        html += `</div></div>`;
+        document.getElementById("calendarContainer").innerHTML = html;
+
+        const monthPrefix = `${year}-${String(month + 1).padStart(2, "0")}`;
+        const monthProjects = app.projects.filter((p) => p.dueDate?.startsWith(monthPrefix));
+        const monthTasks = app.tasks.filter((t) => t.dueDate?.startsWith(monthPrefix));
+        const monthGoals = app.goals.filter((g) => g.targetDate?.startsWith(monthPrefix));
+        const overdue = [...monthProjects.map((p) => ({ date: p.dueDate, status: p.status })), ...monthTasks.map((t) => ({ date: t.dueDate, status: t.status })), ...monthGoals.map((g) => ({ date: g.targetDate, status: g.status }))].filter(
+          (x) => isCalendarOverdue(x.date, x.status),
+        ).length;
+
+        document.getElementById("calendarSummary").innerHTML = `
+          <div class="calendar-summary-card">
+            <div class="calendar-summary-label">Project deadlines</div>
+            <div class="calendar-summary-value">${monthProjects.length}</div>
+          </div>
+          <div class="calendar-summary-card">
+            <div class="calendar-summary-label">Task deadlines</div>
+            <div class="calendar-summary-value">${monthTasks.length}</div>
+          </div>
+          <div class="calendar-summary-card">
+            <div class="calendar-summary-label">Milestones / overdue</div>
+            <div class="calendar-summary-value">${monthGoals.length} <span style="font-size:12px;color:var(--color-danger)">· ${overdue} overdue</span></div>
+          </div>`;
+      }
+
+      function previousMonth() {
+        currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
+        renderCalendar();
+      }
+
+      function nextMonth() {
+        currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+        renderCalendar();
+      }
+
+      function goToToday() {
+        currentCalendarDate = new Date();
+        renderCalendar();
+      }
+
+      // ==================== DATA EXPORT/IMPORT ====================
+      function backupData() {
+        const data = {
+          projects: app.projects,
+          tasks: app.tasks,
+          goals: app.goals,
+          notes: app.notes,
+          settings: app.settings,
+          exportedAt: new Date().toISOString(),
+        };
+
+        const dataStr = JSON.stringify(data, null, 2);
+        const dataBlob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `DigitalStraits-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup downloaded successfully", "success");
+      }
+
+      function restoreData(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const data = JSON.parse(event.target.result);
+
+            if (confirm("Restore backup? This will replace all current data.")) {
+              app.projects = data.projects || [];
+              app.tasks = data.tasks || [];
+              app.goals = data.goals || [];
+              app.notes = data.notes || [];
+              app.settings = data.settings || app.settings;
+
+              autosave();
+              applyTheme(app.settings.theme);
+              updateSettingsUI();
+              updateTaskProjectFilterSelect();
+              updateDashboard();
+              renderProjects();
+              showToast("Backup restored successfully", "success");
+            }
+          } catch (error) {
+            showToast("Error reading backup file", "error");
+          }
+        };
+        reader.readAsText(file);
+
+        // Reset file input
+        e.target.value = "";
+      }
+
+      function exportToCSV() {
+        let csv = "TYPE,NAME,DESCRIPTION,PROJECT,STATUS,PRIORITY,DUE DATE,PROGRESS\n";
+
+        // Add projects
+        app.projects.forEach((p) => {
+          csv += `"PROJECT","${escapeCSV(p.name)}","${escapeCSV(p.description)}","${escapeCSV(p.category)}","${p.status}","${p.priority}","${p.dueDate}","${p.progress}%"\n`;
+        });
+
+        // Add tasks
+        app.tasks.forEach((t) => {
+          const projectName = app.projects.find((p) => p.id === t.projectId)?.name || "";
+          csv += `"TASK","${escapeCSV(t.name)}","${escapeCSV(t.notes)}","${escapeCSV(projectName)}","${t.status}","${t.priority}","${t.dueDate}",""\n`;
+        });
+
+        // Add goals
+        app.goals.forEach((g) => {
+          const projectName = app.projects.find((p) => p.id === g.projectId)?.name || "";
+          csv += `"GOAL","${escapeCSV(g.name)}","${escapeCSV(g.description)}","${escapeCSV(projectName)}","${g.status}","","${g.targetDate}",""\n`;
+        });
+
+        const csvBlob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(csvBlob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `DigitalStraits-Export-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast("Data exported to CSV", "success");
+      }
+
+      function printReport() {
+        window.print();
+      }
+
+      function exportToPDF(brandName = "") {
+        const headerText = "Project Report";
+        const footerText = brandName ? `© 2026 ${brandName}` : "© 2026";
+
+        let htmlContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${headerText}</title>
+                    <style>
+                        * {
+                            margin: 0;
+                            padding: 0;
+                            box-sizing: border-box;
+                        }
+                        body {
+                            font-family: Arial, sans-serif;
+                            color: #2C2C2C;
+                            line-height: 1.6;
+                        }
+                        .pdf-container {
+                            max-width: 900px;
+                            margin: 0 auto;
+                            padding: 40px 20px;
+                        }
+                        .pdf-header {
+                            text-align: center;
+                            margin-bottom: 40px;
+                            border-bottom: 2px solid #8B9D83;
+                            padding-bottom: 20px;
+                        }
+                        .pdf-header-brand {
+                            font-size: 28px;
+                            font-weight: bold;
+                            color: #8B9D83;
+                            margin-bottom: 10px;
+                        }
+                        .pdf-header-title {
+                            font-size: 24px;
+                            font-weight: bold;
+                            color: #2C2C2C;
+                            margin-bottom: 10px;
+                        }
+                        .pdf-header-date {
+                            font-size: 12px;
+                            color: #666;
+                        }
+                        .pdf-section {
+                            margin-bottom: 40px;
+                            page-break-inside: avoid;
+                        }
+                        .pdf-section-title {
+                            font-size: 18px;
+                            font-weight: bold;
+                            color: #8B9D83;
+                            border-bottom: 1px solid #E8DFD7;
+                            padding-bottom: 10px;
+                            margin-bottom: 20px;
+                        }
+                        .pdf-project {
+                            background: #F9F6F3;
+                            padding: 15px;
+                            margin-bottom: 15px;
+                            border-radius: 5px;
+                            page-break-inside: avoid;
+                        }
+                        .pdf-project-name {
+                            font-size: 16px;
+                            font-weight: bold;
+                            color: #2C2C2C;
+                            margin-bottom: 8px;
+                        }
+                        .pdf-project-info {
+                            display: grid;
+                            grid-template-columns: 1fr 1fr;
+                            gap: 15px;
+                            font-size: 12px;
+                            margin-bottom: 10px;
+                        }
+                        .pdf-project-info-item {
+                            display: flex;
+                            justify-content: space-between;
+                        }
+                        .pdf-project-info-label {
+                            font-weight: bold;
+                            color: #8B9D83;
+                            margin-right: 8px;
+                        }
+                        .pdf-progress-bar {
+                            background: #E8DFD7;
+                            height: 8px;
+                            border-radius: 4px;
+                            overflow: hidden;
+                            margin-top: 10px;
+                        }
+                        .pdf-progress-fill {
+                            background: linear-gradient(90deg, #8B9D83 0%, #D4956E 100%);
+                            height: 100%;
+                        }
+                        .pdf-badge {
+                            display: inline-block;
+                            padding: 4px 8px;
+                            border-radius: 4px;
+                            font-size: 10px;
+                            font-weight: bold;
+                            margin-right: 5px;
+                            margin-top: 8px;
+                        }
+                        .pdf-badge-status-completed {
+                            background: rgba(111, 168, 120, 0.2);
+                            color: #6FA878;
+                        }
+                        .pdf-badge-status-in-progress {
+                            background: rgba(232, 168, 124, 0.2);
+                            color: #E8A87C;
+                        }
+                        .pdf-badge-priority-high {
+                            background: rgba(212, 116, 107, 0.2);
+                            color: #D4746B;
+                        }
+                        .pdf-badge-priority-medium {
+                            background: rgba(232, 168, 124, 0.2);
+                            color: #E8A87C;
+                        }
+                        .pdf-badge-priority-low {
+                            background: rgba(123, 168, 186, 0.2);
+                            color: #7BA8BA;
+                        }
+                        .pdf-tasks {
+                            margin-top: 12px;
+                            font-size: 11px;
+                            padding-top: 12px;
+                            border-top: 1px solid #E8DFD7;
+                        }
+                        .pdf-task {
+                            margin-bottom: 6px;
+                            padding: 6px;
+                            background: white;
+                            border-radius: 3px;
+                        }
+                        .pdf-task-name {
+                            font-weight: bold;
+                            margin-bottom: 2px;
+                        }
+                        .pdf-footer {
+                            text-align: center;
+                            font-size: 10px;
+                            color: #999;
+                            margin-top: 60px;
+                            padding-top: 20px;
+                            border-top: 1px solid #E8DFD7;
+                        }
+                        .pdf-summary {
+                            display: grid;
+                            grid-template-columns: 1fr 1fr 1fr 1fr;
+                            gap: 15px;
+                            margin-bottom: 40px;
+                        }
+                        .pdf-summary-item {
+                            background: #F9F6F3;
+                            padding: 15px;
+                            text-align: center;
+                            border-radius: 5px;
+                        }
+                        .pdf-summary-value {
+                            font-size: 28px;
+                            font-weight: bold;
+                            color: #8B9D83;
+                        }
+                        .pdf-summary-label {
+                            font-size: 12px;
+                            color: #666;
+                            margin-top: 8px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="pdf-container">
+                        <div class="pdf-header">
+                            ${brandName ? `<div class="pdf-header-brand">${escapeHtml(brandName)}</div>` : ""}
+                            <div class="pdf-header-title">${escapeHtml(headerText)}</div>
+                            <div class="pdf-header-date">Generated: ${new Date().toLocaleDateString()}</div>
+                        </div>
+
+                        <div class="pdf-section">
+                            <div class="pdf-section-title">Summary</div>
+                            <div class="pdf-summary">
+                                <div class="pdf-summary-item">
+                                    <div class="pdf-summary-value">${app.projects.length}</div>
+                                    <div class="pdf-summary-label">Total Projects</div>
+                                </div>
+                                <div class="pdf-summary-item">
+                                    <div class="pdf-summary-value">${app.projects.filter((p) => p.status === "in-progress").length}</div>
+                                    <div class="pdf-summary-label">Active Projects</div>
+                                </div>
+                                <div class="pdf-summary-item">
+                                    <div class="pdf-summary-value">${app.tasks.length}</div>
+                                    <div class="pdf-summary-label">Total Tasks</div>
+                                </div>
+                                <div class="pdf-summary-item">
+                                    <div class="pdf-summary-value">${app.tasks.filter((t) => t.status === "completed").length}</div>
+                                    <div class="pdf-summary-label">Completed Tasks</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pdf-section">
+                            <div class="pdf-section-title">Projects</div>
+                            ${app.projects.length === 0 ? "<p>No projects found</p>" : ""}
+                            ${app.projects
+                              .map((project) => {
+                                const projectTasks = app.tasks.filter((t) => t.projectId === project.id);
+                                return `
+                                    <div class="pdf-project">
+                                        <div class="pdf-project-name">${escapeHtml(project.name)}</div>
+                                        ${project.description ? `<p style="font-size: 11px; margin-bottom: 8px;">${escapeHtml(project.description)}</p>` : ""}
+                                        <div class="pdf-project-info">
+                                            <div class="pdf-project-info-item">
+                                                <span class="pdf-project-info-label">Status:</span>
+                                                <span>${getStatusLabel(project.status)}</span>
+                                            </div>
+                                            <div class="pdf-project-info-item">
+                                                <span class="pdf-project-info-label">Priority:</span>
+                                                <span>${project.priority.toUpperCase()}</span>
+                                            </div>
+                                            <div class="pdf-project-info-item">
+                                                <span class="pdf-project-info-label">Due Date:</span>
+                                                <span>${project.dueDate ? formatDate(project.dueDate) : "—"}</span>
+                                            </div>
+                                            <div class="pdf-project-info-item">
+                                                <span class="pdf-project-info-label">Progress:</span>
+                                                <span>${project.progress}%</span>
+                                            </div>
+                                            ${
+                                              project.personInCharge
+                                                ? `<div class="pdf-project-info-item">
+                                                <span class="pdf-project-info-label">In Charge:</span>
+                                                <span>${escapeHtml(project.personInCharge)}</span>
+                                            </div>`
+                                                : ""
+                                            }
+                                        </div>
+                                        <div class="pdf-progress-bar">
+                                            <div class="pdf-progress-fill" style="width: ${project.progress}%"></div>
+                                        </div>
+                                        <div>
+                                            <span class="pdf-badge pdf-badge-status-${project.status.replace("-", "-")}">${getStatusLabel(project.status)}</span>
+                                            <span class="pdf-badge pdf-badge-priority-${project.priority}">${project.priority.toUpperCase()}</span>
+                                        </div>
+                                        ${
+                                          projectTasks.length > 0
+                                            ? `
+                                            <div class="pdf-tasks">
+                                                <strong>Related Tasks (${projectTasks.length}):</strong>
+                                                ${projectTasks
+                                                  .map(
+                                                    (t) => `
+                                                    <div class="pdf-task">
+                                                        <div class="pdf-task-name">✓ ${escapeHtml(t.name)}</div>
+                                                        ${t.dueDate ? `<div>Due: ${formatDate(t.dueDate)}</div>` : ""}
+                                                    </div>
+                                                `,
+                                                  )
+                                                  .join("")}
+                                            </div>
+                                        `
+                                            : ""
+                                        }
+                                    </div>
+                                `;
+                              })
+                              .join("")}
+                        </div>
+
+                        <div class="pdf-footer">
+                            ${footerText}
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+
+        // Create PDF using browser's print to PDF functionality
+        const element = document.createElement("div");
+        element.innerHTML = htmlContent;
+
+        // Open in new window for printing/saving as PDF
+        const printWindow = window.open("", "_blank");
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+
+        // Auto-trigger print dialog
+        setTimeout(() => {
+          printWindow.print();
+        }, 250);
+
+        showToast("PDF report generated. Use your browser's print dialog to save as PDF.", "success");
+      }
+
+      // ==================== THEME MANAGEMENT ====================
+      function toggleTheme() {
+        const currentTheme = document.body.className;
+        const newTheme = currentTheme === "light-mode" ? "dark-mode" : "light-mode";
+        applyTheme(newTheme === "dark-mode" ? "dark" : "light");
+        app.settings.theme = newTheme === "dark-mode" ? "dark" : "light";
+        autosave();
+      }
+
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          document.body.classList.remove("light-mode");
+          document.body.classList.add("dark-mode");
+          document.getElementById("themeToggle").textContent = "☀️";
+        } else {
+          document.body.classList.remove("dark-mode");
+          document.body.classList.add("light-mode");
+          document.getElementById("themeToggle").textContent = "🌙";
+        }
+        // Re-render charts if dashboard is active
+        if (document.getElementById("dashboard").classList.contains("active")) {
+          renderDashboardCharts();
+        }
+      }
+
+      function updateSettingsUI() {
+        document.getElementById("dateFormatSetting").value = app.settings.dateFormat;
+        document.getElementById("currencySetting").value = app.settings.currency;
+        document.getElementById("themeSetting").value = app.settings.theme === "auto" ? "auto" : app.settings.theme === "dark" ? "dark" : "light";
+      }
+
+      // ==================== UTILITIES ====================
+      function formatDate(dateString) {
+        if (!dateString) return "—";
+        const date = new Date(dateString + "T00:00:00");
+
+        switch (app.settings.dateFormat) {
+          case "DD/MM/YYYY":
+            return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${date.getFullYear()}`;
+          case "YYYY-MM-DD":
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+          default: // MM/DD/YYYY
+            return `${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}/${date.getFullYear()}`;
+        }
+      }
+
+      function getStatusLabel(status) {
+        const labels = {
+          "not-started": "Not Started",
+          "in-progress": "In Progress",
+          completed: "Completed",
+        };
+        return labels[status] || status;
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function escapeCSV(text) {
+        return (text || "").replace(/"/g, '""');
+      }
+
+      function showToast(message, type = "success") {
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.animation = "slideIn 0.3s ease reverse";
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      function switchToTasksForProject(projectId) {
+        switchSection("tasks");
+        // Filter to show only this project's tasks
+        const projectFilter = document.getElementById("taskProjectFilter");
+        projectFilter.value = projectId;
+        renderTasks();
+      }
+    </script>
+  </body>
+</html>
